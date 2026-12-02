@@ -72,6 +72,20 @@ h2 { font-size: 19px; margin: 0 0 4px; }
 .card h3 { margin: 0; font-size: 17px; line-height: 1.35; }
 .card .area { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
 .tag { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; margin: 6px 4px 0 0; background: var(--chip); color: #b5531f; }
+.wait { padding: 4px 14px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pop .wait { padding: 4px 0; }
+.pill { display: inline-block; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 13.5px; }
+.pill.ok { background: #dcfce7; color: #15803d; }
+.pill.warn { background: #ffedd5; color: #c2410c; }
+.early { font-size: 12px; color: var(--sub); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 14px 0; }
+.stats div { background: #fbf6f0; border-radius: 10px; padding: 6px 8px; line-height: 1.35; }
+.stats span { display: block; font-size: 11px; color: var(--sub); }
+.stats b { font-size: 13px; }
+.mini { display: flex; gap: 12px; padding: 6px 16px 0; font-size: 12.5px; color: var(--sub); }
+.memo { padding: 4px 14px; font-size: 13.5px; }
+.vchips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+.vchips span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 14px 4px; }
 .fact { background: #fbf6f0; border-radius: 10px; padding: 7px 9px; font-size: 12.5px; line-height: 1.45; }
 .fact .k { color: var(--sub); font-size: 11px; display: block; }
@@ -79,8 +93,8 @@ h2 { font-size: 19px; margin: 0 0 4px; }
 .fact.wide { grid-column: 1 / -1; }
 .fact .warn { color: #c2410c; }
 .fact .ok { color: #15803d; }
-.points { padding: 6px 14px 2px; font-size: 13.5px; line-height: 1.7; }
-.points ul { margin: 4px 0; padding-left: 1.2em; }
+.points { margin: 8px 0 4px; padding: 0 14px 0 32px; font-size: 14px; line-height: 1.7; }
+.points b { color: var(--accent); }
 .links { padding: 4px 14px 8px; display: flex; gap: 8px; flex-wrap: wrap; }
 .links a, .links button { font-size: 12.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: #fff; color: var(--deep); }
 .rate { border-top: 1px dashed var(--line); padding: 10px 14px 12px; background: #fffcf8; }
@@ -110,6 +124,21 @@ h2 { font-size: 19px; margin: 0 0 4px; }
 .rank li.first .bar i { background: #ff6b3d; }
 .rank .sc { font-size: 13px; text-align: right; white-space: nowrap; }
 .rank .voters { margin-top: 10px; font-size: 12.5px; color: #dbe8f5; }
+.rank .hostbox { margin-top: 10px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.18); font-size: 12.5px; }
+.rank .hostbox button { margin-top: 6px; width: 100%; border: 0; border-radius: 12px; padding: 10px; font-weight: 800; }
+.rank .hostbox .ghost { background: rgba(255,255,255,.2); color: #fff; font-weight: 600; }
+.rank .secret { font-size: 30px; text-align: center; margin: 6px 0; }
+.peekmark { display: inline-block; margin-left: 6px; font-size: 11px; background: #ffd666; color: #4a3000; border-radius: 999px; padding: 1px 8px; }
+.fanfare { position: fixed; inset: 0; z-index: 1200; background: rgba(20,30,50,.82); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; }
+.fanfare .box { background: #fff; border-radius: 22px; padding: 22px 18px; text-align: center; max-width: 360px; width: 100%; animation: pop .5s cubic-bezier(.2,1.6,.4,1); position: relative; z-index: 2; }
+.fanfare .crown { font-size: 54px; animation: bounce 1s infinite; }
+.fanfare .who { font-size: 22px; font-weight: 800; margin: 6px 0 4px; color: #2b2521; }
+.fanfare .sub { color: #7a6f66; font-size: 13px; }
+.fanfare button { margin-top: 14px; border: 0; border-radius: 12px; padding: 10px 22px; background: #ff7a45; color: #fff; font-weight: 800; }
+.fanfare .cf { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; z-index: 1; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bounce { 50% { transform: translateY(-8px); } }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 .rank .reveal { margin-top: 8px; width: 100%; border: 0; border-radius: 12px; padding: 10px; background: #ffd666; color: #4a3000; font-weight: 800; }
 
 /* 予定（仮） */
@@ -174,7 +203,7 @@ footer { color: var(--sub); font-size: 11.5px; text-align: center; padding: 24px
   <div class="wrap">
     <div class="when">2026年12月27日（日）〜30日（水）</div>
     <h1>⛩ 出雲ドライブ みんなで決めよう</h1>
-    <div class="when">東京 → なんば → 出雲大社 → … 車でぐるっと</div>
+    <div class="when">湯島 → なんば → 出雲大社 → … 車でぐるっと</div>
     <div class="count" id="countdown"></div>
   </div>
 </div>
@@ -186,14 +215,14 @@ footer { color: var(--sub); font-size: 11.5px; text-align: center; padding: 24px
 </div>
 
 <footer>
-  地図 © OpenFreeMap © OpenStreetMap contributors ／ 移動時間と距離は Googleマップの車ルート（2026年12月3日 深夜に調べた値・休憩なし）<br>
-  年末の帰省ラッシュ初日なので、実際は30分〜1時間ほどずれるかも
+  移動時間はGoogleマップ調べ。帰省ラッシュで前後するかも<br>
+  地図 © OpenFreeMap © OpenStreetMap contributors
 </footer>
 
 <div class="modal" id="nameModal">
   <div class="box">
     <h3>👋 はじめまして！</h3>
-    <p>みんなに見える呼び名を入れてね。あとから右上のボタンで変えられます。</p>
+    <p>呼び名を入れてね</p>
     <input id="nameInput" maxlength="20" placeholder="例：たろう" autocomplete="nickname">
     <div class="btnrow"><button class="btn" id="nameOk" style="flex:1">はじめる</button></div>
   </div>
@@ -229,68 +258,44 @@ const GROUPS = {
   sento: { name: '朝熱波の銭湯系', color: '#00a884' },
   idea: { name: 'みんなのアイデア', color: '#8a7f75' },
 };
-// 1日目の候補（距離・時間は Googleマップ、営業時間は公式サイトで確認。2026-12-03）
-// arrive: 湯島を2時に出て休憩15分くらいで着く時刻 / wait: 開くまでの待ち / namba: 2時間入ってなんばに着く時刻
+// 1日目の候補。細かい調べ（距離・営業時間の確認元など）は project-files の izumo-trip/サウナ候補データ_261203.md
+// wait: 湯島2時発で開くまでの待ち（空=すぐ入れる）/ early: 待たずに入れる出発時刻 / pw: 電源 ◯△× / points の **…** は太字
 const SPOTS = [
-  { id: 'shingifu', photo: 'https://new-gifu-sauna.com/wp-content/themes/new-gifu-sauna-n/assets/images/top/top_main.jpg', note: '✅ 公式の年末年始案内あり：時間はいつも通り（12/26〜1/3は年末料金）', name: '新岐阜サウナ', area: '岐阜・岐阜市（岐阜駅の近く）', group: 'many', lat: 35.4176625, lng: 136.7617914,
-    from: '4時間49分・390km', to: '2時間28分・178km', hours: '朝風呂 5:00〜10:00（9時から浴室の掃除が入る）',
-    arrive: '7:05ごろ着', wait: '開いてるので待ちなし', waitOk: true, namba: '11:35ごろ', stay: '9時の掃除前まで約2時間',
-    parking: '専用P 15台（いっぱいなら近くのコインP）', power: '休憩スペースにコンセントあり', price: '朝風呂 1,000円',
-    points: ['大きなタワーサウナ・個室っぽいサウナ・スチームの3種類', '温度のちがう水風呂が3つ', '男性専用。朝5時から入れて、深夜運転のあとすぐ飛びこめる'],
-    site: 'https://new-gifu-sauna.com/' },
-  { id: 'ogaki', photo: 'https://static.wixstatic.com/media/4eaf16_8e6f27a503c84567b92338fb5b0cbbd0~mv2.jpg/v1/fill/w_1200,h_800,al_c/4eaf16_8e6f27a503c84567b92338fb5b0cbbd0~mv2.jpg', note: 'ℹ️ 公式に年末の特別案内なし（いつもの日曜の時間）', name: '大垣サウナ', area: '岐阜・大垣市（大垣ICの近く）', group: 'strong', lat: 35.363156, lng: 136.6334314,
-    from: '4時間46分・387km', to: '2時間7分・162km', hours: '日曜の朝風呂 6:00〜9:00（そのあと11時まで閉まる）',
-    arrive: '7:00ごろ着', wait: '開いてるので待ちなし', waitOk: true, namba: '11:10ごろ', stay: '9時までの約2時間',
-    parking: '専用Pあり', power: '2階の休憩室にちょっとだけ（スマホの充電くらい）', price: '日曜の朝風呂 1,000円',
-    points: ['110℃こえのカラッとした昭和ストロングサウナ', '水風呂は大垣の天然の地下水をかけ流し', 'ICの近くで駐車場もあって、サクッと寄れる老舗'],
-    site: 'https://www.ogaki-sauna.com/' },
-  { id: 'ichinomiya', photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TaHi-smtetajEnJlN3N5b4LjnoCBvLBy1iYezTblACZ4GWsWGd-_4OVoGJQ-x3gmkIpt--fJ8SYCjBpYsqSld-ajbHSd5s-BF8SWzFP1qV58xlJD7IfsYMGJongtxS63QyXSmh1qSeTUiK=w800-h533-k-no', note: 'ℹ️ 公式の年末年始案内はまだ出ていない（いつもの時間）', name: 'スーパーサウナ一宮', area: '愛知・一宮市（一宮ICすぐ）', group: 'many', lat: 35.2966954, lng: 136.7820672,
-    from: '4時間28分・370km', to: '2時間8分・173km', hours: '9:00〜25:00（毎日）',
-    arrive: '6:45ごろ着', wait: '9時まで 約2時間15分 待ち（待たずに入るなら 4:15ごろ湯島発）', waitOk: false, namba: '13:10ごろ', stay: '9:00〜11:00',
-    parking: '専用Pあり（ICすぐ）', power: '休憩席に電源・USBがたっぷり', price: '土日祝 2,500円（時間制限なし）',
-    points: ['2026年9月にできたばかりの東海最大級', 'サウナ5種類×水風呂4種類', '「しゃべらないエリア」と「おしゃべりOKエリア」が分かれてる', '開くまで車で仮眠してから入るならアリ'],
-    site: 'https://www.supersauna.jp/' },
-  { id: 'monkey', photo: 'https://www.sauna-monkey.com/images/index/public/main_img01.jpg', note: '✅ 公式の年末営業案内で確認（12/27は9時オープン）', name: 'SAUNA MONKEY 名古屋', area: '愛知・名古屋駅から歩いて5分', group: 'quiet', lat: 35.1676567, lng: 136.8871862,
-    from: '4時間17分・352km', to: '2時間9分・170km', hours: '年末（12/25〜1/2）は 9:00〜翌2:00',
-    arrive: '6:35ごろ着', wait: '9時まで 約2時間25分 待ち（待たずに入るなら 4:30ごろ湯島発）', waitOk: false, namba: '13:10ごろ', stay: '9:00〜11:00',
-    parking: '専用Pなし（近くのコインP）', power: 'コワーキングの机に電源・USBあり', price: '',
-    points: ['おしゃれな空間で「東海No.1の極上内気浴」がうり', 'ととのい椅子が25脚以上、会話禁止で静か', '空間にひたりたいなら名古屋ならここ'],
-    site: 'https://www.sauna-monkey.com/' },
-  { id: 'hakusan', photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SQ7k3xQty3nSvdJl41Y6SlOupyjIyKo_Fey6QVE2QnXFv9zJ-gvbPN_g0gqI2hQl97JrhvebgGCv8dsHG3E3MOdvZVdw7YD7xqzk7HUO7eFmIe9ZVhFiI6fWIh-8z96NWJvaKXslNqqVY8=w800-h600-k-no', note: 'ℹ️ 公式サイトがなく、Googleマップの営業時間（12/27だけの案内は見つからず）', name: '白山湯 六条店', area: '京都・京都駅の近く', group: 'strong', lat: 34.9941654, lng: 135.7567274,
-    from: '5時間39分・459km', to: '46分・53.8km', hours: '6:00〜24:00',
-    arrive: '7:55ごろ着', wait: '開いてるので待ちなし', waitOk: true, namba: '10:40ごろ', stay: '7:55〜9:55',
-    parking: '専用P 15台', power: 'なし（銭湯なので）', price: '入浴＋サウナ 550円',
-    points: ['110℃くらいのアツアツサウナ', 'ライオンの口から地下水がドバドバ出る水風呂が名物', '京都の街中の銭湯なのに駐車場つき。大阪の手前で寄りやすい'],
-    site: '' },
-  { id: 'wagamachi', photo: 'https://wagamachi-sauna.com/assets/img/top/mv.jpg', note: '✅ 公式の12月カレンダーで確認（年末営業は12/30から。27日はいつも通り）', name: 'わがまちサウナ 大阪野田', area: '大阪・福島区（野田阪神駅すぐ）', group: 'quiet', lat: 34.6935253, lng: 135.4742634,
-    from: '6時間13分・506km', to: '12分・4.2km', hours: '土日祝 7:15〜23:00（最終受付22時）',
-    arrive: '8:30ごろ着', wait: '開いてるので待ちなし', waitOk: true, namba: '10:45ごろ', stay: '8:30〜10:30',
-    parking: '専用Pなし（近くのコインP）', power: 'なし（貸切部屋だけOK）', price: '2時間 1,800円（キャッシュレスのみ）',
-    points: ['完全に黙ってすごすルールで、すごく静か', 'オートロウリュつきの大きいサウナ', '水深110cmの深い水風呂', '大阪まで一気に走って、そのまま入れる'],
-    site: 'https://wagamachi-sauna.com/' },
-  { id: 'irifune', photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QftgAsn3kN52XKuHqSi5PWv5Fraei3mfEyiakrmColkgCEzfORQvXd6TYFG18_tVF7v6Kq0uLY1CP4N7FV5oavQshbYDeo2m15H5AQHW_l0zKuzMiqGe-oiyGY3Z03MpkB2CB55uoImV-1=w800-h400-k-no', note: 'ℹ️ 公式サイトがなく、Googleマップの営業時間（12/27だけの案内は見つからず）', name: '入船温泉', area: '大阪・西成区（なんばから車で6分）', group: 'sento', lat: 34.6487536, lng: 135.5023047,
-    from: '6時間18分・505km', to: '6分・2.2km', hours: '6:00〜24:00',
-    arrive: '8:35ごろ着', wait: '開いてるので待ちなし', waitOk: true, namba: '10:40ごろ', stay: '8:35〜10:35',
-    parking: '専用Pなし（近くのコインP）', power: 'なし（銭湯なので）', price: '入浴＋サウナ 1,000円',
-    points: ['銭湯をリノベした本気のサウナ', 'テレビなしで音楽だけの94℃サウナ、15分ごとにオートロウリュ', '水深110〜140cmの超軟水の水風呂', '8:40ごろ着なら、朝8:55のアウフグース（熱波）にちょうど間に合うかも'],
-    site: '' },
-  { id: 'desse', photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QhCu7M7XJnCWiG_wQXh-o3T6Jh8AdvBcp5GpYWEzcSIHWGhcn1Pvts3bBHFH614dNxl8shBi6Nj-4nkY5-bIeQqsGQR7_scRaH9IYv_g9DFnJji7LfjihrYWEz4VnFQxScgGmd=w800', note: '✅ 12月の営業スケジュールで確認（27日はいつも通り。休館は14日）', name: '大阪サウナDESSE', area: '大阪・心斎橋（なんばのすぐ北）', group: 'many', lat: 34.6762886, lng: 135.5015919,
-    from: '6時間14分・501km', to: '5分・1.3km', hours: '11:00〜翌朝9:00（最終受付は朝8時）',
-    arrive: '8:30ごろ着', wait: '朝の受付は8時までなので 11時まで 約2時間30分 待ち（待たずに入るなら 4:30ごろ湯島発）', waitOk: false, namba: '13:05ごろ', stay: '11:00〜13:00',
-    parking: '専用Pなし（心斎橋のコインP）', power: 'ラウンジに電源・Wi-Fiあり', price: '2時間 3,100円（12/26〜1/3の年末料金）',
-    points: ['「森」「川」「茶室」など8種類のサウナ×水風呂4種類', 'サウナから水風呂へそのまま行ける動線でエンタメ感がすごい', 'なんばのすぐ隣。大阪に着いてからの拠点にもなる'],
-    site: 'https://desse.osaka/' },
+  { id: 'shingifu', name: '新岐阜サウナ', area: '岐阜駅ちかく', group: 'many', lat: 35.4176625, lng: 136.7617914, photo: 'https://new-gifu-sauna.com/wp-content/themes/new-gifu-sauna-n/assets/images/top/top_main.jpg',
+    from: '4時間49分', to: '2時間28分', hours: '5:00〜10:00', wait: '', park: 'あり', pw: '◯', price: '¥1,000',
+    points: ['**タワーサウナ**と**水風呂3つ**', '男性専用・**朝5時**から入れる'], site: 'https://new-gifu-sauna.com/' },
+  { id: 'ogaki', name: '大垣サウナ', area: '大垣ICちかく', group: 'strong', lat: 35.363156, lng: 136.6334314, photo: 'https://static.wixstatic.com/media/4eaf16_8e6f27a503c84567b92338fb5b0cbbd0~mv2.jpg/v1/fill/w_1200,h_800,al_c/4eaf16_8e6f27a503c84567b92338fb5b0cbbd0~mv2.jpg',
+    from: '4時間46分', to: '2時間7分', hours: '6:00〜9:00', wait: '', park: 'あり', pw: '△', price: '¥1,000',
+    points: ['**110℃**の昭和ストロングサウナ', '水風呂は**天然の地下水**'], site: 'https://www.ogaki-sauna.com/' },
+  { id: 'ichinomiya', name: 'スーパーサウナ一宮', area: '一宮ICすぐ', group: 'many', lat: 35.2966954, lng: 136.7820672, photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TaHi-smtetajEnJlN3N5b4LjnoCBvLBy1iYezTblACZ4GWsWGd-_4OVoGJQ-x3gmkIpt--fJ8SYCjBpYsqSld-ajbHSd5s-BF8SWzFP1qV58xlJD7IfsYMGJongtxS63QyXSmh1qSeTUiK=w800-h533-k-no',
+    from: '4時間28分', to: '2時間8分', hours: '9:00〜25:00', wait: '2時間待ち', early: '4:15発', park: 'あり', pw: '◯', price: '¥2,500',
+    points: ['今年9月オープンの**東海最大級**', 'サウナ**5種**×水風呂**4種**'], site: 'https://www.supersauna.jp/' },
+  { id: 'monkey', name: 'SAUNA MONKEY 名古屋', area: '名古屋駅 徒歩5分', group: 'quiet', lat: 35.1676567, lng: 136.8871862, photo: 'https://www.sauna-monkey.com/images/index/public/main_img01.jpg',
+    from: '4時間17分', to: '2時間9分', hours: '9:00〜翌2:00', wait: '2時間半待ち', early: '4:30発', park: 'コインP', pw: '◯', price: '',
+    points: ['**極上の内気浴**がうり', '**会話禁止**でしずか'], site: 'https://www.sauna-monkey.com/' },
+  { id: 'hakusan', name: '白山湯 六条店', area: '京都駅ちかく', group: 'strong', lat: 34.9941654, lng: 135.7567274, photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SQ7k3xQty3nSvdJl41Y6SlOupyjIyKo_Fey6QVE2QnXFv9zJ-gvbPN_g0gqI2hQl97JrhvebgGCv8dsHG3E3MOdvZVdw7YD7xqzk7HUO7eFmIe9ZVhFiI6fWIh-8z96NWJvaKXslNqqVY8=w800-h600-k-no',
+    from: '5時間39分', to: '46分', hours: '6:00〜24:00', wait: '', park: 'あり', pw: '×', price: '¥550',
+    points: ['**110℃**のアツアツサウナ', '**ライオンの口**から地下水ドバドバの水風呂'], site: '' },
+  { id: 'wagamachi', name: 'わがまちサウナ 大阪野田', area: '大阪・野田', group: 'quiet', lat: 34.6935253, lng: 135.4742634, photo: 'https://wagamachi-sauna.com/assets/img/top/mv.jpg',
+    from: '6時間13分', to: '12分', hours: '7:15〜23:00', wait: '', park: 'コインP', pw: '×', price: '¥1,800',
+    points: ['**完全黙浴**でしずか', '水深**110cm**の深い水風呂'], site: 'https://wagamachi-sauna.com/' },
+  { id: 'irifune', name: '入船温泉', area: 'なんばから車6分', group: 'sento', lat: 34.6487536, lng: 135.5023047, photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QftgAsn3kN52XKuHqSi5PWv5Fraei3mfEyiakrmColkgCEzfORQvXd6TYFG18_tVF7v6Kq0uLY1CP4N7FV5oavQshbYDeo2m15H5AQHW_l0zKuzMiqGe-oiyGY3Z03MpkB2CB55uoImV-1=w800-h400-k-no',
+    from: '6時間18分', to: '6分', hours: '6:00〜24:00', wait: '', park: 'コインP', pw: '×', price: '¥1,000',
+    points: ['**15分ごとにオートロウリュ**', '朝**8:55の熱波**に間に合うかも'], site: '' },
+  { id: 'desse', name: '大阪サウナDESSE', area: '心斎橋', group: 'many', lat: 34.6762886, lng: 135.5015919, photo: 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QhCu7M7XJnCWiG_wQXh-o3T6Jh8AdvBcp5GpYWEzcSIHWGhcn1Pvts3bBHFH614dNxl8shBi6Nj-4nkY5-bIeQqsGQR7_scRaH9IYv_g9DFnJji7LfjihrYWEz4VnFQxScgGmd=w800',
+    from: '6時間14分', to: '5分', hours: '11:00〜翌9:00', wait: '2時間半待ち', early: '4:30発', park: 'コインP', pw: '◯', price: '¥3,100',
+    points: ['**8種類のサウナ**でエンタメ感すごい', '**なんばのすぐ隣**'], site: 'https://desse.osaka/' },
 ];
 const FACES = [
   { v: 1, e: '🤔', t: 'びみょう' },
   { v: 2, e: '🙂', t: 'ふつう' },
   { v: 3, e: '😊', t: 'いいね' },
-  { v: 4, e: '😍', t: 'かなりいい' },
-  { v: 5, e: '🤩', t: 'めっちゃいい' },
+  { v: 4, e: '😍', t: 'いい！' },
+  { v: 5, e: '🤩', t: '最高！' },
 ];
 const FILTERS = [
   { id: 'all', t: 'ぜんぶ' },
-  { id: 'nowait', t: '⏱ 2時発で待ちなし' },
+  { id: 'nowait', t: '✨ すぐ入れる' },
   { id: 'parking', t: '🅿️ 専用P' },
   { id: 'quiet', t: '🤫 静か' },
   { id: 'many', t: '🎢 いろいろ' },
@@ -318,11 +323,21 @@ const colorOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.cha
 const params = new URLSearchParams(location.hash.slice(1));
 const KEY = (k => k && /^[0-9A-Za-z_-]{20,100}$/.test(k) ? k : null)(params.get('k'));
 const TRIAL = location.hash.includes('trial') || !firebaseConfig;
+// 幹事用URLは #k=…&h=… 。h のハッシュが一致したら「発表する」ボタンを出す（お試しモードは h があれば幹事）
+const HOST_HASH = 'b693b9a5251cc6e70587e6ff9cc9d33c2d1d3091da86659fab91febe913c94dd';
+let isHost = false, peek = false, lastRevealed = false;
+async function checkHost() {
+  const h = params.get('h'); if (!h) return false;
+  if (TRIAL) return true;
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(h)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === HOST_HASH; } catch { return false; }
+}
+const revealed = () => !!state.meta.revealed;
+const canSee = () => revealed() || (isHost && peek);
 
 let uid = lsGet('izumo-uid'); if (!uid) { uid = rid(16); lsSet('izumo-uid', uid); }
 let myName = lsGet('izumo-name') || '';
 let day = Math.min(4, Math.max(1, +(params.get('d') || lsGet('izumo-day') || 1)));
-let filter = 'all', selected = null, chatRef = null, reveal = lsGet('izumo-reveal') === '1';
+let filter = 'all', selected = null, chatRef = null;
 const state = { votes: [], chat: [], spots: [], schedule: [], meta: {} };
 let store = null, map = null, markers = {}, editingSched = null;
 
@@ -361,7 +376,7 @@ function trialStore() {
 let errShown = false;
 function showErr(e) {
   if (errShown) return; errShown = true;
-  $('banner').innerHTML = `<div class="banner">⚠️ データを読めませんでした（${esc(e?.code || e?.message || e)}）。少ししてからページを開き直してね。</div>`;
+  $('banner').innerHTML = `<div class="banner">⚠️ 読みこめなかった…ページを開き直してみてね（${esc(e?.code || e?.message || e)}）</div>`;
 }
 
 // ===== 画面 =====
@@ -373,6 +388,8 @@ function countdown() {
   const dd = Math.ceil(ms / 864e5);
   $('countdown').textContent = ms > 0 ? `🚗 出発まで あと ${dd} 日` : (ms > -4 * 864e5 ? '🚗 旅のまっさいちゅう！' : '🎉 おつかれさまでした');
 }
+const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const waitPill = s => s.wait ? `<span class="pill warn">⏰ ${esc(s.wait)}</span><span class="early">${esc(s.early)}なら待ちなし</span>` : '<span class="pill ok">✨ すぐ入れる</span>';
 function ownerOf(n) { return (state.meta.owners || {})[String(n)] || ''; }
 
 function renderMain() {
@@ -388,9 +405,8 @@ function renderMain() {
   if (day === 1) {
     html += `<section>
       <h2>♨️ ${esc(d.title)}</h2>
-      <p class="lead">深夜2時に湯島を出て、なんばに向かう途中で朝サウナ！ 候補は ${SPOTS.length + spotsOf(1).length} か所。地図のピンをタップすると中身が見られます。気になるところに顔マークをつけてね。</p>
+      <p class="lead"><b>深夜2時 湯島発</b>、なんばまでの途中で<b>朝サウナ！</b></p>
       <div id="map"></div>
-      <p class="mapnote">🏠 湯島 → 🏁 なんば の途中にある候補。数字はカードの番号です。</p>
       <div class="rank" id="rank" style="margin-top:14px"></div>
       <div class="chips" id="chips">${FILTERS.map(f => `<button class="chip ${f.id === filter ? 'on' : ''}" data-filter="${f.id}">${f.t}</button>`).join('')}</div>
       <div class="cards" id="cards"></div>
@@ -400,15 +416,14 @@ function renderMain() {
   } else {
     html += `<section>
       <h2>🗺 ${esc(d.title)}</h2>
-      <p class="lead">担当の人が「何時に・どこで・何をする」をざっくり入れていく場所です。決まってなくてもOK、思いついたら入れてね。ここに入った予定をもとに、しおりを作ります。</p>
+      <p class="lead">担当が<b>ざっくり</b>決めていこう！</p>
       ${spotsOf(day).length ? `<div class="cards" id="cards"></div>` : ''}
       <div class="btnrow"><button class="btn sub" data-act="addSpot">＋ 行きたい場所を足す</button></div>
       <div id="spotForm"></div>
     </section>`;
   }
   html += `<section>
-      <h2>🕒 この日の予定（仮）</h2>
-      <p class="lead">${day === 1 ? 'サウナが決まったら、ここに流れを入れていこう。' : '時間がわからない行は空欄でOK。'}</p>
+      <h2>🕒 予定（仮）</h2>
       <div class="sched" id="sched"></div>
       <div class="btnrow">
         <button class="btn" data-act="addSched">＋ 予定を足す</button>
@@ -417,8 +432,7 @@ function renderMain() {
       <div id="schedForm"></div>
     </section>
     <section>
-      <h2>💬 ${day}日目のおしゃべり</h2>
-      <p class="lead">意見・アイデア・ただの感想、なんでもどうぞ。</p>
+      <h2>💬 おしゃべり</h2>
       <div class="chat">
         <div class="bar">出雲ドライブ ${day}日目 <small id="chatCount"></small></div>
         <div class="msgs" id="msgs"></div>
@@ -443,8 +457,8 @@ function myRating(id) { const v = state.votes.find(v => v.id === uid); return v 
 
 function passFilter(s) {
   if (filter === 'all') return true;
-  if (filter === 'nowait') return !!s.waitOk;
-  if (filter === 'parking') return /^専用P/.test(s.parking || '') && !/なし/.test(s.parking);
+  if (filter === 'nowait') return !s.user && !s.wait;
+  if (filter === 'parking') return s.park === 'あり';
   return s.group === filter;
 }
 
@@ -452,17 +466,17 @@ function cardHtml(s, i) {
   const g = GROUPS[s.group];
   const mine = myRating(s.id);
   const rs = ratingsFor(s.id);
-  const others = rs.length ? rs.map(x => `<b>${esc(x.name)}</b> ${FACES[x.r - 1].e}`).join('　') : 'まだだれも つけてない';
-  const facts = s.user ? `
-      ${s.memo ? `<div class="fact wide"><span class="k">ひとこと</span>${esc(s.memo)}</div>` : ''}` : `
-      <div class="fact"><span class="k">🚗 湯島 → ここ</span><span class="v">${esc(s.from)}</span></div>
-      <div class="fact"><span class="k">🏁 ここ → なんば</span><span class="v">${esc(s.to)}</span></div>
-      <div class="fact wide"><span class="k">🕐 12/27（日）の営業時間</span><span class="v">${esc(s.hours)}</span>${s.note ? `<br><small>${esc(s.note)}</small>` : ''}</div>
-      <div class="fact"><span class="k">湯島を2時に出たら</span><span class="v">${esc(s.arrive)}</span><br><span class="${s.waitOk ? 'ok' : 'warn'}">${esc(s.wait)}</span></div>
-      <div class="fact"><span class="k">なんば着（2時間入って）</span><span class="v">${esc(s.namba)}</span></div>
-      <div class="fact"><span class="k">🅿️ 駐車場</span>${esc(s.parking)}</div>
-      <div class="fact"><span class="k">🔌 電源</span>${esc(s.power)}</div>
-      ${s.price ? `<div class="fact wide"><span class="k">💴 料金のめやす</span>${esc(s.price)}</div>` : ''}`;
+  const others = !rs.length ? ''
+    : canSee() ? rs.map(x => `<b>${esc(x.name)}</b> ${FACES[x.r - 1].e}`).join('　')
+    : `🤫 ${rs.length}人がつけた`;
+  const facts = s.user ? (s.memo ? `<div class="memo">${esc(s.memo)}</div>` : '') : `
+      <div class="wait">${waitPill(s)}</div>
+      <div class="stats">
+        <div><span>🚗 湯島から</span><b>${esc(s.from)}</b></div>
+        <div><span>🏁 なんばまで</span><b>${esc(s.to)}</b></div>
+        <div><span>🕐 27日</span><b>${esc(s.hours)}</b></div>
+      </div>
+      <div class="mini"><span>🅿️ ${s.park === 'あり' ? '駐車場あり' : 'コインP'}</span>${s.pw === '×' ? '' : `<span>🔌 電源${s.pw === '◯' ? 'あり' : 'ちょっと'}</span>`}${s.price ? `<span>💴 ${esc(s.price)}</span>` : ''}</div>`;
   return `<article class="card" id="card-${esc(s.id)}">
     ${s.photo ? `<img class="photo" src="${s.photo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     <div class="top">
@@ -473,19 +487,19 @@ function cardHtml(s, i) {
         <span class="tag" style="background:${g.color}1a;color:${g.color}">${g.name}</span>
       </div>
     </div>
-    <div class="facts">${facts}</div>
-    ${s.points ? `<div class="points"><ul>${s.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+    ${facts}
+    ${s.points ? `<ul class="points">${s.points.map(p => `<li>${bold(p)}</li>`).join('')}</ul>` : ''}
     <div class="links">
-      <a href="${s.url || gmapSearch(s.name)}" target="_blank" rel="noopener noreferrer">📍 Googleマップ</a>
+      <a href="${s.url || gmapSearch(s.name)}" target="_blank" rel="noopener noreferrer">📍 マップ</a>
       ${s.user ? '' : `<a href="${gdir(s.name)}" target="_blank" rel="noopener noreferrer">🚗 ルート</a>`}
-      ${s.site ? `<a href="${s.site}" target="_blank" rel="noopener noreferrer">🌐 公式サイト</a>` : ''}
-      <button data-act="talk" data-id="${esc(s.id)}" data-name="${esc(s.name)}">💬 ここについて話す</button>
+      ${s.site ? `<a href="${s.site}" target="_blank" rel="noopener noreferrer">🌐 公式</a>` : ''}
+      <button data-act="talk" data-id="${esc(s.id)}" data-name="${esc(s.name)}">💬 話す</button>
       ${s.user ? `<button class="del" data-act="delSpot" data-id="${esc(s.docId)}">消す</button>` : ''}
     </div>
     ${day === 1 ? `<div class="rate">
-      <div class="q">あなたの気分は？</div>
+      
       <div class="faces">${FACES.map(f => `<button class="face ${mine === f.v ? 'on' : ''}" data-act="rate" data-id="${esc(s.id)}" data-v="${f.v}"><span class="e">${f.e}</span><small>${f.t}</small></button>`).join('')}</div>
-      <div class="others">みんな：${others}</div>
+      ${others ? `<div class="others">${others}</div>` : ''}
     </div>` : ''}
   </article>`;
 }
@@ -493,34 +507,62 @@ function renderCards() {
   const el = $('cards'); if (!el) return;
   const list = allSpots();
   const shown = list.map((s, i) => [s, i]).filter(([s]) => passFilter(s));
-  el.innerHTML = shown.length ? shown.map(([s, i]) => cardHtml(s, i)).join('') : '<div class="empty">この条件の候補はないみたい</div>';
+  el.innerHTML = shown.length ? shown.map(([s, i]) => cardHtml(s, i)).join('') : '<div class="empty">ないみたい</div>';
   if (map) drawPins();
 }
 
-function renderRank() {
-  const el = $('rank'); if (!el) return;
-  const voters = state.votes.filter(v => Object.keys(v.ratings || {}).length);
-  const meVoted = voters.some(v => v.id === uid);
-  const rows = allSpots().map(s => {
+function rankRows() {
+  return allSpots().map(s => {
     const rs = ratingsFor(s.id);
     const sum = rs.reduce((a, x) => a + x.r, 0);
     return { s, n: rs.length, avg: rs.length ? sum / rs.length : 0, sum };
   }).filter(r => r.n).sort((a, b) => b.avg - a.avg || b.n - a.n || b.sum - a.sum);
+}
+function renderRank() {
+  const el = $('rank'); if (!el) return;
+  const voters = state.votes.filter(v => Object.keys(v.ratings || {}).length);
+  const rows = rankRows();
   let body;
-  if (!rows.length) body = '<p class="lead">まだだれも顔マークをつけてないよ。最初の1票をどうぞ！</p>';
-  else if (!meVoted && !reveal) body = `<p class="lead">みんなの評価が集まってきてます（${voters.length}人）。先に自分の気分をつけてから見ると、まわりに引っぱられなくて楽しいよ。</p><button class="reveal" data-act="reveal">👀 それでも今のランキングを見る</button>`;
-  else {
-    const max = 5;
+  if (!canSee()) {
+    body = `<div class="secret">🤫🎁</div>
+      <p class="lead" style="text-align:center"><b style="color:#fff;font-size:15px">全員つけたら発表！</b><br>それまで誰にも見えないよ</p>
+      <div class="vchips">${voters.map(v => `<span>✅ ${esc(v.name)}</span>`).join('')}</div>`;
+  } else if (!rows.length) {
+    body = '<p class="lead">まだだれも つけてないよ</p>';
+  } else {
     body = `<ol>${rows.slice(0, 8).map((r, i) => `<li class="${i === 0 ? 'first' : ''}">
       <div class="pos">${i === 0 ? '👑' : i + 1}</div>
-      <div class="nm">${esc(r.s.name)}<div class="bar"><i style="width:${(r.avg / max) * 100}%"></i></div></div>
+      <div class="nm">${esc(r.s.name)}<div class="bar"><i style="width:${(r.avg / 5) * 100}%"></i></div></div>
       <div class="sc">${FACES[Math.round(r.avg) - 1]?.e || ''} ${r.avg.toFixed(1)}<br><small>${r.n}人</small></div>
-    </li>`).join('')}</ol>`;
+    </li>`).join('')}</ol>
+    <div class="vchips">${voters.map(v => `<span>${esc(v.name)}</span>`).join('')}</div>`;
   }
-  el.innerHTML = `<h2>🏆 みんなのランキング</h2>
-    <p class="lead">顔マークを 🤔1〜🤩5 点として平均した順位です（同点なら つけた人が多い方が上）。</p>
-    ${body}
-    <div class="voters">${voters.length ? '評価した人：' + voters.map(v => esc(v.name)).join('、') : ''}</div>`;
+  let host = '';
+  if (isHost) host = revealed()
+    ? `<div class="hostbox">🎩 幹事だけ<button class="ghost" data-act="unreveal">↩️ 発表を取り消す</button></div>`
+    : `<div class="hostbox">🎩 幹事だけ
+        <button class="reveal" data-act="announce">🎉 発表する</button>
+        <button class="ghost" data-act="peek">${peek ? '🙈 隠す' : '👀 こっそり見る'}</button></div>`;
+  el.innerHTML = `<h2>🏆 ランキング${isHost && peek && !revealed() ? '<span class="peekmark">👀 こっそり</span>' : ''}</h2>
+    ${body}${host}`;
+}
+
+// 発表の演出（発表後に初めて開いたとき・発表の瞬間に1回だけ）
+function fanfare() {
+  const top = rankRows()[0]; if (!top) return;
+  const stamp = String(toMs(state.meta.revealedAt) || 1);
+  if (lsGet('izumo-fanfare') === stamp) return;
+  lsSet('izumo-fanfare', stamp);
+  const ties = rankRows().filter(r => r.avg === top.avg && r.n === top.n);
+  const d = document.createElement('div');
+  d.className = 'fanfare';
+  const cols = ['#ff7a45', '#ffd666', '#6c5ce7', '#00a884', '#e84393', '#0984e3'];
+  d.innerHTML = Array.from({ length: 40 }, (_, i) => `<i class="cf" style="left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s"></i>`).join('')
+    + `<div class="box"><div class="sub">朝サウナ 結果発表！</div><div class="crown">👑</div>
+       <div class="who">${ties.map(r => esc(r.s.name)).join(' と ')}</div>
+       <div class="sub">${FACES[Math.round(top.avg) - 1]?.e || ''} ${top.avg.toFixed(1)}</div>
+       <button data-act="closeFan">順位を見る</button></div>`;
+  document.body.appendChild(d);
 }
 
 function renderSched() {
@@ -531,7 +573,7 @@ function renderSched() {
       <div><div class="p">${r.url ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.place || '（場所未定）')}</a>` : esc(r.place || '（場所未定）')}</div>
         ${r.what ? `<div class="w">${esc(r.what)}</div>` : ''}<div class="by">${esc(r.by)}さん</div></div>
       <div class="ops"><button data-act="editSched" data-id="${esc(r.id)}">直す</button><button data-act="delSched" data-id="${esc(r.id)}">消す</button></div>
-    </div>`).join('') : '<div class="empty">まだ予定は入ってないよ</div>';
+    </div>`).join('') : '<div class="empty">まだ白紙</div>';
 }
 
 function renderChat() {
@@ -587,10 +629,10 @@ function drawPins() {
     const m = L.marker([s.lat, s.lng], { icon }).addTo(map);
     const rs = ratingsFor(s.id);
     const avg = rs.length ? (rs.reduce((a, x) => a + x.r, 0) / rs.length) : 0;
-    m.bindPopup(`<div class="pop">${s.photo ? `<img src="${s.photo}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<b>${i + 1}. ${esc(s.name)}</b><br>
-      ${s.user ? esc(s.memo || '') : `🚗 湯島から ${esc(s.from)}<br>🏁 なんばまで ${esc(s.to)}<br>🕐 ${esc(s.hours)}<br>⏱ 2時発だと ${esc(s.wait)}<br>✨ ${esc(s.points[0])}`}
-      ${rs.length ? `<br>みんな ${FACES[Math.round(avg) - 1].e} ${avg.toFixed(1)}（${rs.length}人）` : ''}
-      <br><button class="go" data-act="goCard" data-id="${esc(s.id)}">カードを見る ↓</button></div>`);
+    m.bindPopup(`<div class="pop">${s.photo ? `<img src="${s.photo}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<b>${i + 1}. ${esc(s.name)}</b>
+      ${s.user ? `<br>${esc(s.memo || '')}` : `<div class="wait">${waitPill(s)}</div>🚗 <b>${esc(s.from)}</b>　🕐 ${esc(s.hours)}<br>${bold(s.points[0])}`}
+      ${rs.length && canSee() ? `<br>みんな ${FACES[Math.round(avg) - 1].e} ${avg.toFixed(1)}（${rs.length}人）` : ''}
+      <br><button class="go" data-act="goCard" data-id="${esc(s.id)}">くわしく ↓</button></div>`);
     m.on('popupopen', ev => { selected = s.id; const b = ev.popup.getElement()?.querySelector('.go'); if (b) b.onclick = () => { map.closePopup(); goCard(s.id); }; });
     markers[s.id] = m;
   });
@@ -633,16 +675,16 @@ async function rate(id, v) {
   if (mine) mine.ratings = ratings; else state.votes.push({ id: uid, name: myName, ratings });
   renderCards(); renderRank();
   try { await store.set('votes', uid, { name: myName, ratings }, 'updatedAt'); } catch (e) { saveErr(e); }
-  if (ratings[id]) toast(`${FACES[v - 1].e} ${FACES[v - 1].t}！`);
+  if (ratings[id]) toast(`${FACES[v - 1].e} ${FACES[v - 1].t}`);
 }
 
 function spotForm() {
   const el = $('spotForm');
   if (el.innerHTML) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="form">
-    <input id="sfName" maxlength="40" placeholder="場所の名前（例：〇〇サウナ）">
-    <input id="sfUrl" maxlength="500" placeholder="GoogleマップのURL（あれば。地図にピンが立つかも）">
-    <textarea id="sfMemo" maxlength="300" placeholder="ひとこと（ここがいい！とか）"></textarea>
+    <input id="sfName" maxlength="40" placeholder="場所の名前">
+    <input id="sfUrl" maxlength="500" placeholder="GoogleマップのURL（あれば）">
+    <textarea id="sfMemo" maxlength="300" placeholder="ひとこと"></textarea>
     <div class="row"><button class="btn" data-act="saveSpot" style="flex:1">足す</button><button class="btn sub" data-act="addSpot">やめる</button></div>
   </div>`;
   $('sfName').focus();
@@ -665,7 +707,7 @@ function schedForm(r) {
   editingSched = r ? r.id : null;
   $('schedForm').innerHTML = `<div class="form">
     <div class="row"><input id="scTime" type="time" value="${esc(r?.time || '')}" style="flex:0 0 130px"><input id="scPlace" maxlength="60" placeholder="どこで" value="${esc(r?.place || '')}"></div>
-    <textarea id="scWhat" maxlength="200" placeholder="何をする（例：朝ごはん、ここで運転交代 など）">${esc(r?.what || '')}</textarea>
+    <textarea id="scWhat" maxlength="200" placeholder="何をする">${esc(r?.what || '')}</textarea>
     <input id="scUrl" maxlength="500" placeholder="GoogleマップのURL（あれば）" value="${esc(r?.url || '')}">
     <div class="row"><button class="btn" data-act="saveSched" style="flex:1">${r ? '直す' : '入れる'}</button><button class="btn sub" data-act="closeSched">やめる</button></div>
   </div>`;
@@ -722,7 +764,14 @@ document.addEventListener('click', e => {
     case 'saveSched': return saveSched();
     case 'delSched': if (confirm('この予定を消しますか？')) store.del('schedule', id).catch(saveErr); return;
     case 'copySched': return copySched();
-    case 'reveal': reveal = true; lsSet('izumo-reveal', '1'); return renderRank();
+    case 'peek': peek = !peek; renderRank(); return renderCards();
+    case 'announce':
+      if (!confirm('発表する？ みんなの画面に出ます')) return;
+      return store.setMeta({ revealed: true, revealedAt: Date.now() }).then(() => toast('発表しました🎉')).catch(saveErr);
+    case 'unreveal':
+      if (!confirm('取り消して隠す？')) return;
+      return store.setMeta({ revealed: false }).then(() => toast('また隠しました')).catch(saveErr);
+    case 'closeFan': document.querySelector('.fanfare')?.remove(); $('rank')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
     case 'owner': {
       const box = $('ownerEdit');
       box.hidden = !box.hidden;
@@ -763,17 +812,22 @@ async function start() {
   countdown(); renderTabs(); renderMe();
   if (!KEY && !TRIAL) {
     $('tabs').hidden = true;
-    $('main').innerHTML = '<div class="nokey">🔑 このページは、送ってもらったURLから開いてね。<br><small>（URLの最後の #k=… が合言葉になっています）</small></div>';
+    $('main').innerHTML = '<div class="nokey">🔑 送ってもらったURLから開いてね</div>';
     return;
   }
   if (TRIAL) $('banner').innerHTML = '<div class="banner">🧪 お試しモード：入れた内容はこのブラウザの中だけに保存されます。</div>';
+  isHost = await checkHost();
   await loadLeaflet();
   try { store = TRIAL ? trialStore() : await firestoreStore(KEY); }
   catch (e) { showErr(e); store = trialStore(); }
   renderMain();
-  const re = { votes: () => { renderCards(); renderRank(); }, chat: renderChat, spots: () => { renderCards(); renderRank(); }, schedule: renderSched };
+  const re = { votes: () => { renderCards(); renderRank(); if (revealed()) setTimeout(fanfare, 600); }, chat: renderChat, spots: () => { renderCards(); renderRank(); }, schedule: renderSched };
   for (const n of Object.keys(re)) store.listen(n, docs => { state[n] = docs; re[n](); });
-  store.meta(m => { state.meta = m || {}; const o = document.querySelector('[data-act="owner"]'); if (o) o.textContent = (ownerOf(day) || 'まだ決まってない') + ' ✏️'; });
+  store.meta(m => {
+    state.meta = { ...(m || {}) };
+    if (lastRevealed !== revealed()) { lastRevealed = revealed(); renderRank(); renderCards(); }
+    if (revealed()) setTimeout(fanfare, 600);
+    const o = document.querySelector('[data-act="owner"]'); if (o) o.textContent = (ownerOf(day) || 'まだ決まってない') + ' ✏️'; });
   if (!myName) setTimeout(() => needName(), 400);
 }
 start();
