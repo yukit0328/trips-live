@@ -230,52 +230,52 @@ const GROUPS = {
 // 1日目の候補（距離・時間は Googleマップ、営業時間は公式サイトで確認。2026-12-03）
 // arrive: 2時に出て休憩15分くらいで着く時刻 / wait: 開くまでの待ち / namba: 2時間入ってなんばに着く時刻
 const SPOTS = [
-  { id: 'shingifu', name: '新岐阜サウナ', area: '岐阜・岐阜市（岐阜駅の近く）', group: 'many', lat: 35.4176625, lng: 136.7617914,
+  { id: 'shingifu', note: '✅ 公式の年末年始案内あり：時間はいつも通り（12/26〜1/3は年末料金）', name: '新岐阜サウナ', area: '岐阜・岐阜市（岐阜駅の近く）', group: 'many', lat: 35.4176625, lng: 136.7617914,
     from: '4時間49分・390km', to: '2時間28分・178km', hours: '朝風呂 5:00〜10:00（9時から浴室の掃除が入る）',
     arrive: '7:05ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '11:35ごろ', stay: '9時の掃除前まで約2時間',
     parking: '専用P 15台（いっぱいなら近くのコインP）', power: '休憩スペースにコンセントあり', price: '朝風呂 1,000円',
     points: ['大きなタワーサウナ・個室っぽいサウナ・スチームの3種類', '温度のちがう水風呂が3つ', '男性専用。朝5時から入れて、深夜運転のあとすぐ飛びこめる'],
     site: 'https://new-gifu-sauna.com/' },
-  { id: 'ogaki', name: '大垣サウナ', area: '岐阜・大垣市（大垣ICの近く）', group: 'strong', lat: 35.363156, lng: 136.6334314,
+  { id: 'ogaki', note: 'ℹ️ 公式に年末の特別案内なし（いつもの日曜の時間）', name: '大垣サウナ', area: '岐阜・大垣市（大垣ICの近く）', group: 'strong', lat: 35.363156, lng: 136.6334314,
     from: '4時間46分・387km', to: '2時間7分・162km', hours: '日曜の朝風呂 6:00〜9:00（そのあと11時まで閉まる）',
     arrive: '7:00ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '11:10ごろ', stay: '9時までの約2時間',
     parking: '専用Pあり', power: '2階の休憩室にちょっとだけ（スマホの充電くらい）', price: '日曜の朝風呂 1,000円',
     points: ['110℃こえのカラッとした昭和ストロングサウナ', '水風呂は大垣の天然の地下水をかけ流し', 'ICの近くで駐車場もあって、サクッと寄れる老舗'],
     site: 'https://www.ogaki-sauna.com/' },
-  { id: 'ichinomiya', name: 'スーパーサウナ一宮', area: '愛知・一宮市（一宮ICすぐ）', group: 'many', lat: 35.2966954, lng: 136.7820672,
+  { id: 'ichinomiya', note: 'ℹ️ 公式の年末年始案内はまだ出ていない（いつもの時間）', name: 'スーパーサウナ一宮', area: '愛知・一宮市（一宮ICすぐ）', group: 'many', lat: 35.2966954, lng: 136.7820672,
     from: '4時間28分・370km', to: '2時間8分・173km', hours: '9:00〜25:00（毎日）',
     arrive: '6:45ごろ', wait: '9時まで 約2時間15分 待ち', waitOk: false, namba: '13:10ごろ', stay: '9:00〜11:00',
-    parking: '専用Pあり（ICすぐ）', power: '休憩席に電源・USBがたっぷり', price: '',
+    parking: '専用Pあり（ICすぐ）', power: '休憩席に電源・USBがたっぷり', price: '土日祝 2,500円（時間制限なし）',
     points: ['2026年9月にできたばかりの東海最大級', 'サウナ5種類×水風呂4種類', '「しゃべらないエリア」と「おしゃべりOKエリア」が分かれてる', '開くまで車で仮眠してから入るならアリ'],
     site: 'https://www.supersauna.jp/' },
-  { id: 'monkey', name: 'SAUNA MONKEY 名古屋', area: '愛知・名古屋駅から歩いて5分', group: 'quiet', lat: 35.1676567, lng: 136.8871862,
+  { id: 'monkey', note: '✅ 公式の年末営業案内で確認（12/27は9時オープン）', name: 'SAUNA MONKEY 名古屋', area: '愛知・名古屋駅から歩いて5分', group: 'quiet', lat: 35.1676567, lng: 136.8871862,
     from: '4時間17分・352km', to: '2時間9分・170km', hours: '年末（12/25〜1/2）は 9:00〜翌2:00',
     arrive: '6:35ごろ', wait: '9時まで 約2時間25分 待ち', waitOk: false, namba: '13:10ごろ', stay: '9:00〜11:00',
     parking: '専用Pなし（近くのコインP）', power: 'コワーキングの机に電源・USBあり', price: '',
     points: ['おしゃれな空間で「東海No.1の極上内気浴」がうり', 'ととのい椅子が25脚以上、会話禁止で静か', '空間にひたりたいなら名古屋ならここ'],
     site: 'https://www.sauna-monkey.com/' },
-  { id: 'hakusan', name: '白山湯 六条店', area: '京都・京都駅の近く', group: 'strong', lat: 34.9941654, lng: 135.7567274,
+  { id: 'hakusan', note: 'ℹ️ 公式サイトがなく、Googleマップの営業時間（12/27だけの案内は見つからず）', name: '白山湯 六条店', area: '京都・京都駅の近く', group: 'strong', lat: 34.9941654, lng: 135.7567274,
     from: '5時間39分・459km', to: '46分・53.8km', hours: '6:00〜24:00',
     arrive: '7:55ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '10:40ごろ', stay: '7:55〜9:55',
     parking: '専用P 15台', power: 'なし（銭湯なので）', price: '入浴＋サウナ 550円',
     points: ['110℃くらいのアツアツサウナ', 'ライオンの口から地下水がドバドバ出る水風呂が名物', '京都の街中の銭湯なのに駐車場つき。大阪の手前で寄りやすい'],
     site: '' },
-  { id: 'wagamachi', name: 'わがまちサウナ 大阪野田', area: '大阪・福島区（野田阪神駅すぐ）', group: 'quiet', lat: 34.6935253, lng: 135.4742634,
+  { id: 'wagamachi', note: '✅ 公式の12月カレンダーで確認（年末営業は12/30から。27日はいつも通り）', name: 'わがまちサウナ 大阪野田', area: '大阪・福島区（野田阪神駅すぐ）', group: 'quiet', lat: 34.6935253, lng: 135.4742634,
     from: '6時間13分・506km', to: '12分・4.2km', hours: '土日祝 7:15〜23:00（最終受付22時）',
     arrive: '8:30ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '10:45ごろ', stay: '8:30〜10:30',
     parking: '専用Pなし（近くのコインP）', power: 'なし（貸切部屋だけOK）', price: '2時間 1,800円（キャッシュレスのみ）',
     points: ['完全に黙ってすごすルールで、すごく静か', 'オートロウリュつきの大きいサウナ', '水深110cmの深い水風呂', '大阪まで一気に走って、そのまま入れる'],
     site: 'https://wagamachi-sauna.com/' },
-  { id: 'irifune', name: '入船温泉', area: '大阪・西成区（なんばから車で6分）', group: 'sento', lat: 34.6487536, lng: 135.5023047,
+  { id: 'irifune', note: 'ℹ️ 公式サイトがなく、Googleマップの営業時間（12/27だけの案内は見つからず）', name: '入船温泉', area: '大阪・西成区（なんばから車で6分）', group: 'sento', lat: 34.6487536, lng: 135.5023047,
     from: '6時間18分・505km', to: '6分・2.2km', hours: '6:00〜24:00',
     arrive: '8:35ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '10:40ごろ', stay: '8:35〜10:35',
     parking: '専用Pなし（近くのコインP）', power: 'なし（銭湯なので）', price: '入浴＋サウナ 1,000円',
     points: ['銭湯をリノベした本気のサウナ', 'テレビなしで音楽だけの94℃サウナ、15分ごとにオートロウリュ', '水深110〜140cmの超軟水の水風呂', '8:40ごろ着なら、朝8:55のアウフグース（熱波）にちょうど間に合うかも'],
     site: '' },
-  { id: 'desse', name: '大阪サウナDESSE', area: '大阪・心斎橋（なんばのすぐ北）', group: 'many', lat: 34.6762886, lng: 135.5015919,
+  { id: 'desse', note: '✅ 12月の営業スケジュールで確認（27日はいつも通り。休館は14日）', name: '大阪サウナDESSE', area: '大阪・心斎橋（なんばのすぐ北）', group: 'many', lat: 34.6762886, lng: 135.5015919,
     from: '6時間14分・501km', to: '5分・1.3km', hours: '11:00〜翌朝9:00（最終受付は朝8時）',
     arrive: '8:30ごろ', wait: '受付8時までなので 11時まで 約2時間30分 待ち', waitOk: false, namba: '13:05ごろ', stay: '11:00〜13:00',
-    parking: '専用Pなし（心斎橋のコインP）', power: 'ラウンジに電源・Wi-Fiあり', price: '2時間 2,900円〜',
+    parking: '専用Pなし（心斎橋のコインP）', power: 'ラウンジに電源・Wi-Fiあり', price: '2時間 3,100円（12/26〜1/3の年末料金）',
     points: ['「森」「川」「茶室」など8種類のサウナ×水風呂4種類', 'サウナから水風呂へそのまま行ける動線でエンタメ感がすごい', 'なんばのすぐ隣。大阪に着いてからの拠点にもなる'],
     site: 'https://desse.osaka/' },
 ];
@@ -454,7 +454,7 @@ function cardHtml(s, i) {
       ${s.memo ? `<div class="fact wide"><span class="k">ひとこと</span>${esc(s.memo)}</div>` : ''}` : `
       <div class="fact"><span class="k">🚗 東京 → ここ</span><span class="v">${esc(s.from)}</span></div>
       <div class="fact"><span class="k">🏁 ここ → なんば</span><span class="v">${esc(s.to)}</span></div>
-      <div class="fact wide"><span class="k">🕐 日曜の営業時間</span><span class="v">${esc(s.hours)}</span></div>
+      <div class="fact wide"><span class="k">🕐 12/27（日）の営業時間</span><span class="v">${esc(s.hours)}</span>${s.note ? `<br><small>${esc(s.note)}</small>` : ''}</div>
       <div class="fact"><span class="k">着くのは（2時発）</span><span class="v">${esc(s.arrive)}</span><br><span class="${s.waitOk ? 'ok' : 'warn'}">${esc(s.wait)}</span></div>
       <div class="fact"><span class="k">なんば着（2時間入って）</span><span class="v">${esc(s.namba)}</span></div>
       <div class="fact"><span class="k">🅿️ 駐車場</span>${esc(s.parking)}</div>
