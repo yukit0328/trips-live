@@ -184,7 +184,7 @@ footer { color: var(--sub); font-size: 11.5px; text-align: center; padding: 24px
 </div>
 
 <footer>
-  地図は国土地理院の地理院タイル ／ 移動時間と距離は Googleマップの車ルート（2026年12月3日 深夜に調べた値・休憩なし）<br>
+  地図 © OpenStreetMap contributors © CARTO ／ 移動時間と距離は Googleマップの車ルート（2026年12月3日 深夜に調べた値・休憩なし）<br>
   年末の帰省ラッシュ初日なので、実際は30分〜1時間ほどずれるかも
 </footer>
 
@@ -563,7 +563,7 @@ function initMap() {
   markers = {};
   if (!window.L) { $('map').innerHTML = '<div class="empty" style="padding-top:140px">地図を読みこめませんでした（カードの「Googleマップ」から見られます）</div>'; map = null; return; }
   map = L.map('map', { scrollWheelZoom: false }).setView([35.1, 137.5], 7);
-  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>' }).addTo(map);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap © CARTO' }).addTo(map);
   const end = (p, right) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="endpin" style="${right ? 'transform:translateX(-100%)' : ''}">${p.label}</div>`, iconSize: [0, 0], iconAnchor: [right ? -6 : 6, 10] }), zIndexOffset: -100 }).addTo(map);
   end(START, true); end(GOAL);
   L.polyline([[START.lat, START.lng], [GOAL.lat, GOAL.lng]], { color: '#ff7a45', weight: 2, dashArray: '6 8', opacity: .6 }).addTo(map);
