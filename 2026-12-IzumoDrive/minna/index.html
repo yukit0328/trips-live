@@ -380,6 +380,7 @@ function renderMain() {
     <div class="dayhead">
       <div><div class="route">${day}日目 ${d.date}（${d.w}）</div><div class="lead" style="margin:2px 0 0">${esc(d.route)}</div></div>
       <div class="owner">担当：<button data-act="owner">${owner ? esc(owner) : 'まだ決まってない'} ✏️</button></div>
+      <div class="form" id="ownerEdit" hidden style="width:100%;margin-top:4px"><div class="row"><input id="ownerIn" maxlength="20" placeholder="${day}日目の担当の呼び名"><button class="btn" data-act="saveOwner" style="flex:0 0 auto">決定</button></div></div>
     </div>
   </section>`;
   if (day === 1) {
@@ -679,7 +680,7 @@ async function copySched() {
   const rows = state.schedule.filter(r => r.day === day).sort((a, b) => (a.time ? +a.time.replace(':', '') : 9999) - (b.time ? +b.time.replace(':', '') : 9999));
   const d = DAYS[day - 1];
   const text = `【${day}日目 ${d.date}（${d.w}）】\n` + (rows.length ? rows.map(r => `${r.time || '--:--'}　${r.place}${r.what ? '　' + r.what : ''}${r.url ? '　' + r.url : ''}`).join('\n') : '（まだ予定なし）');
-  try { await navigator.clipboard.writeText(text); toast('コピーしました'); } catch { prompt('コピーしてね', text); }
+  try { await navigator.clipboard.writeText(text); toast('コピーしました'); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('コピーしました'); } catch { toast('コピーできませんでした'); } ta.remove(); }
 }
 async function send() {
   const ta = $('chatIn'); const text = ta.value.trim();
@@ -716,10 +717,17 @@ document.addEventListener('click', e => {
     case 'copySched': return copySched();
     case 'reveal': reveal = true; lsSet('izumo-reveal', '1'); return renderRank();
     case 'owner': {
-      const v = prompt(`${day}日目の担当の呼び名`, ownerOf(day));
-      if (v === null) return;
-      const owners = { ...(state.meta.owners || {}), [String(day)]: v.trim().slice(0, 20) };
-      return store.setMeta({ owners }).catch(saveErr);
+      const box = $('ownerEdit');
+      box.hidden = !box.hidden;
+      if (!box.hidden) { $('ownerIn').value = ownerOf(day); $('ownerIn').focus(); }
+      return;
+    }
+    case 'saveOwner': {
+      const owners = { ...(state.meta.owners || {}), [String(day)]: $('ownerIn').value.trim().slice(0, 20) };
+      $('ownerEdit').hidden = true;
+      state.meta.owners = owners;
+      const o = document.querySelector('[data-act="owner"]'); if (o) o.textContent = (ownerOf(day) || 'まだ決まってない') + ' ✏️';
+      return store.setMeta({ owners }).then(() => toast('担当を入れました')).catch(saveErr);
     }
   }
 });
