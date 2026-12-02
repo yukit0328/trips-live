@@ -564,8 +564,8 @@ function initMap() {
   if (!window.L) { $('map').innerHTML = '<div class="empty" style="padding-top:140px">地図を読みこめませんでした（カードの「Googleマップ」から見られます）</div>'; map = null; return; }
   map = L.map('map', { scrollWheelZoom: false }).setView([35.1, 137.5], 7);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
-  const end = p => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="endpin">${p.label}</div>`, iconSize: null, iconAnchor: [10, 10] }), zIndexOffset: -100 }).addTo(map);
-  end(START); end(GOAL);
+  const end = (p, right) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="endpin" style="${right ? 'transform:translateX(-100%)' : ''}">${p.label}</div>`, iconSize: [0, 0], iconAnchor: [right ? -6 : 6, 10] }), zIndexOffset: -100 }).addTo(map);
+  end(START, true); end(GOAL);
   L.polyline([[START.lat, START.lng], [GOAL.lat, GOAL.lng]], { color: '#ff7a45', weight: 2, dashArray: '6 8', opacity: .6 }).addTo(map);
   drawPins();
   map.fitBounds(L.latLngBounds([[START.lat, START.lng], [GOAL.lat, GOAL.lng], ...SPOTS.map(s => [s.lat, s.lng])]), { padding: [24, 24] });
