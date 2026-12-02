@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>出雲ドライブ みんなで決めよう</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root {
+  --bg: #fff8ef; --card: #ffffff; --ink: #2b2521; --sub: #7a6d63; --line: #eadfd3;
+  --accent: #ff6b3d; --accent2: #ffb23d; --deep: #2d5b8a; --good: #06c755; --chip: #fff1e3;
+  --bubble: #ffffff; --mine: #8de08d; --shadow: 0 2px 10px rgba(80, 50, 20, .08);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--deep); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 14px; }
+
+/* ヘッダー */
+.hero { background: linear-gradient(135deg, #ff7a45 0%, #ffb347 55%, #ffd36e 100%); color: #fff; padding: 18px 0 54px; position: relative; overflow: hidden; }
+.hero::after { content: "♨"; position: absolute; right: -10px; bottom: -30px; font-size: 150px; opacity: .14; }
+.hero h1 { margin: 6px 0 4px; font-size: 24px; letter-spacing: .02em; }
+.hero .when { font-size: 14px; opacity: .95; }
+.hero .count { display: inline-block; margin-top: 10px; background: rgba(255,255,255,.22); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.me { position: absolute; right: 14px; top: 14px; background: rgba(255,255,255,.25); border: 0; color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; z-index: 2; }
+
+/* 日ごとのタブ */
+.tabs { display: flex; gap: 6px; margin-top: -38px; position: relative; z-index: 3; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 1 0 auto; min-width: 84px; border: 0; background: rgba(255,255,255,.75); border-radius: 14px 14px 0 0; padding: 8px 10px 10px; text-align: center; line-height: 1.25; color: var(--sub); }
+.tab b { display: block; font-size: 15px; color: var(--ink); }
+.tab small { font-size: 11px; }
+.tab.on { background: var(--bg); color: var(--accent); box-shadow: 0 -3px 8px rgba(0,0,0,.06); }
+.tab.on b { color: var(--accent); }
+
+section { margin: 18px 0 26px; }
+h2 { font-size: 19px; margin: 0 0 4px; }
+.lead { color: var(--sub); font-size: 13.5px; margin: 0 0 12px; line-height: 1.6; }
+.dayhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--card); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); }
+.dayhead .route { font-weight: 700; font-size: 16px; }
+.owner { margin-left: auto; font-size: 13px; color: var(--sub); }
+.owner button { border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+
+/* 地図 */
+#map { height: 330px; border-radius: 16px; box-shadow: var(--shadow); background: #e8eef3; z-index: 1; }
+.mapnote { font-size: 11.5px; color: var(--sub); margin: 6px 2px 0; }
+.pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; color: #fff; font-weight: 800; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.pin span { transform: rotate(45deg); font-size: 13px; }
+.pin.sel { outline: 3px solid #ff3d3d; outline-offset: 1px; }
+.endpin { background: #2b2521; color: #fff; border-radius: 8px; padding: 2px 6px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.55; }
+.pop b { font-size: 14px; }
+.pop .go { display: inline-block; margin-top: 6px; background: var(--accent); color: #fff; border-radius: 999px; padding: 3px 10px; text-decoration: none; font-weight: 700; border: 0; font-size: 12.5px; }
+
+/* 絞り込み */
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 10px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* カード */
+.cards { display: grid; gap: 14px; }
+.card { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; border: 2px solid transparent; transition: border-color .3s; scroll-margin-top: 12px; }
+.card.flash { border-color: var(--accent); }
+.card .top { display: flex; gap: 12px; align-items: flex-start; padding: 14px 14px 6px; }
+.num { flex: 0 0 34px; height: 34px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; }
+.card h3 { margin: 0; font-size: 17px; line-height: 1.35; }
+.card .area { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+.tag { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; margin: 6px 4px 0 0; background: var(--chip); color: #b5531f; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 14px 4px; }
+.fact { background: #fbf6f0; border-radius: 10px; padding: 7px 9px; font-size: 12.5px; line-height: 1.45; }
+.fact .k { color: var(--sub); font-size: 11px; display: block; }
+.fact .v { font-weight: 700; }
+.fact.wide { grid-column: 1 / -1; }
+.fact .warn { color: #c2410c; }
+.fact .ok { color: #15803d; }
+.points { padding: 6px 14px 2px; font-size: 13.5px; line-height: 1.7; }
+.points ul { margin: 4px 0; padding-left: 1.2em; }
+.links { padding: 4px 14px 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.links a, .links button { font-size: 12.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: #fff; color: var(--deep); }
+.rate { border-top: 1px dashed var(--line); padding: 10px 14px 12px; background: #fffcf8; }
+.rate .q { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.face { border: 2px solid transparent; background: #fff; border-radius: 12px; padding: 6px 0 4px; text-align: center; line-height: 1.1; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.face .e { font-size: 24px; display: block; filter: grayscale(.85); opacity: .7; transition: .15s; }
+.face small { font-size: 10px; color: var(--sub); }
+.face.on { border-color: var(--accent); background: #fff3ea; }
+.face.on .e { filter: none; opacity: 1; transform: scale(1.15); }
+.others { margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 1.7; }
+.others b { color: var(--ink); }
+.del { border: 0; background: none; color: #b91c1c; font-size: 12px; text-decoration: underline; }
+
+/* ランキング */
+.rank { background: linear-gradient(160deg, #2d5b8a, #4a7fb5); color: #fff; border-radius: 18px; padding: 14px; box-shadow: var(--shadow); }
+.rank h2 { color: #fff; }
+.rank .lead { color: #dbe8f5; }
+.rank ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rank li { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 8px 10px; }
+.rank li.first { background: rgba(255, 214, 102, .95); color: #4a3000; font-weight: 700; }
+.rank .pos { width: 26px; text-align: center; font-weight: 800; }
+.rank .nm { flex: 1; min-width: 0; }
+.rank .bar { height: 6px; background: rgba(255,255,255,.25); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.rank li.first .bar { background: rgba(0,0,0,.12); }
+.rank .bar i { display: block; height: 100%; background: #ffd666; }
+.rank li.first .bar i { background: #ff6b3d; }
+.rank .sc { font-size: 13px; text-align: right; white-space: nowrap; }
+.rank .voters { margin-top: 10px; font-size: 12.5px; color: #dbe8f5; }
+.rank .reveal { margin-top: 8px; width: 100%; border: 0; border-radius: 12px; padding: 10px; background: #ffd666; color: #4a3000; font-weight: 800; }
+
+/* 予定（仮） */
+.sched { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 6px 0; }
+.srow { display: grid; grid-template-columns: 58px 1fr auto; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); align-items: start; }
+.srow:last-child { border-bottom: 0; }
+.srow .t { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.srow .p { font-weight: 700; }
+.srow .w { font-size: 13px; color: var(--sub); white-space: pre-wrap; }
+.srow .by { font-size: 11px; color: #a89b90; }
+.srow .ops button { border: 0; background: none; color: var(--deep); font-size: 12px; padding: 2px 4px; }
+.empty { padding: 16px 14px; color: var(--sub); font-size: 13.5px; text-align: center; }
+.form { display: grid; gap: 8px; background: #fbf6f0; border-radius: 14px; padding: 12px; margin-top: 10px; }
+.form .row { display: flex; gap: 8px; }
+.form input, .form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fff; font-size: 16px; }
+.form textarea { min-height: 60px; resize: vertical; }
+.btn { border: 0; border-radius: 12px; padding: 10px 14px; background: var(--accent); color: #fff; font-weight: 700; }
+.btn.sub { background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+/* チャット（LINE風） */
+.chat { background: #8cabd8; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.chat .bar { background: #2d4767; color: #fff; padding: 10px 14px; font-weight: 700; font-size: 14px; display: flex; align-items: center; }
+.chat .bar small { margin-left: auto; font-weight: 400; opacity: .8; }
+.msgs { height: 380px; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.daysep { align-self: center; background: rgba(0,0,0,.18); color: #fff; font-size: 11px; border-radius: 999px; padding: 2px 10px; }
+.msg { display: flex; gap: 6px; align-items: flex-end; max-width: 86%; }
+.msg .av { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; align-self: flex-start; }
+.msg .col { min-width: 0; }
+.msg .nm { font-size: 11px; color: #f3f6fb; margin: 0 0 2px 4px; }
+.msg .bb { background: var(--bubble); border-radius: 16px; padding: 7px 11px; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; position: relative; }
+.msg .ref { display: block; font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+.msg .tm { font-size: 10px; color: #eef2f8; white-space: nowrap; }
+.msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+.msg.mine .bb { background: var(--mine); }
+.msg.mine .av, .msg.mine .nm { display: none; }
+.msg .x { border: 0; background: none; color: #eef2f8; font-size: 10px; padding: 0; text-decoration: underline; }
+.composer { display: flex; gap: 6px; padding: 8px; background: #fff; align-items: flex-end; }
+.composer textarea { flex: 1; border: 1px solid var(--line); border-radius: 18px; padding: 8px 12px; resize: none; height: 40px; max-height: 120px; font-size: 16px; }
+.composer button { border: 0; background: var(--good); color: #fff; font-weight: 700; border-radius: 18px; padding: 9px 14px; }
+.reftag { padding: 6px 10px 0; background: #fff; font-size: 12px; color: var(--accent); display: none; }
+.reftag button { border: 0; background: none; color: var(--sub); }
+
+/* ダイアログ */
+.modal { position: fixed; inset: 0; background: rgba(30, 20, 10, .45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+.modal.on { display: flex; }
+.modal .box { background: #fff; border-radius: 20px; padding: 20px; width: min(420px, 100%); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.modal h3 { margin: 0 0 6px; font-size: 18px; }
+.modal p { margin: 0 0 12px; color: var(--sub); font-size: 13.5px; line-height: 1.6; }
+.modal input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 16px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #2b2521; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: .25s; z-index: 1100; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.banner { background: #fff3cd; color: #7a5a00; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 12px 0; line-height: 1.6; }
+.nokey { text-align: center; padding: 60px 20px; color: var(--sub); line-height: 1.8; }
+footer { color: var(--sub); font-size: 11.5px; text-align: center; padding: 24px 14px 40px; line-height: 1.7; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <button class="me" id="meBtn" hidden></button>
+  <div class="wrap">
+    <div class="when">2026年12月27日（日）〜30日（水）</div>
+    <h1>⛩ 出雲ドライブ みんなで決めよう</h1>
+    <div class="when">東京 → なんば → 出雲大社 → … 車でぐるっと</div>
+    <div class="count" id="countdown"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="banner"></div>
+  <main id="main"></main>
+</div>
+
+<footer>
+  地図 © OpenStreetMap contributors ／ 移動時間と距離は Googleマップの車ルート（2026年12月3日 深夜に調べた値・休憩なし）<br>
+  年末の帰省ラッシュ初日なので、実際は30分〜1時間ほどずれるかも
+</footer>
+
+<div class="modal" id="nameModal">
+  <div class="box">
+    <h3>👋 はじめまして！</h3>
+    <p>みんなに見える呼び名を入れてね。あとから右上のボタンで変えられます。</p>
+    <input id="nameInput" maxlength="20" placeholder="例：たろう" autocomplete="nickname">
+    <div class="btnrow"><button class="btn" id="nameOk" style="flex:1">はじめる</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+// ===== Firebase の設定（割り勘と同じプロジェクト）。null にすると「お試しモード」=このブラウザの中だけ =====
+const firebaseConfig = {
+  apiKey: "AIzaSyA6CsBv7aoHaI43DYLPpAuNn4IOkiVMcgw",
+  authDomain: "trips-warikan.firebaseapp.com",
+  projectId: "trips-warikan",
+  storageBucket: "trips-warikan.firebasestorage.app",
+  messagingSenderId: "670510838103",
+  appId: "1:670510838103:web:110e53e7d0d86332780e12"
+};
+const FB_VER = '12.19.0';
+
+// ===== 旅の中身 =====
+const TRIP_START = '2026-12-27';
+const DAYS = [
+  { n: 1, date: '12/27', w: '日', route: '東京 → なんば', title: '朝サウナどこにする？' },
+  { n: 2, date: '12/28', w: '月', route: 'まだ白紙', title: '2日目の予定' },
+  { n: 3, date: '12/29', w: '火', route: 'まだ白紙', title: '3日目の予定' },
+  { n: 4, date: '12/30', w: '水', route: 'まだ白紙', title: '4日目の予定' },
+];
+const START = { lat: 35.7071802, lng: 139.7699414, label: '🏠 東京（深夜2時 出発）' };
+const GOAL = { lat: 34.6670979, lng: 135.5003424, label: '🏁 なんば' };
+const GROUPS = {
+  quiet: { name: '静かにひたる系', color: '#6c5ce7' },
+  many: { name: 'いろいろ楽しめる系', color: '#e17055' },
+  strong: { name: '名水×アツアツ系', color: '#0984e3' },
+  sento: { name: '朝熱波の銭湯系', color: '#00a884' },
+  idea: { name: 'みんなのアイデア', color: '#8a7f75' },
+};
+// 1日目の候補（距離・時間は Googleマップ、営業時間は公式サイトで確認。2026-12-03）
+// arrive: 2時に出て休憩15分くらいで着く時刻 / wait: 開くまでの待ち / namba: 2時間入ってなんばに着く時刻
+const SPOTS = [
+  { id: 'shingifu', name: '新岐阜サウナ', area: '岐阜・岐阜市（岐阜駅の近く）', group: 'many', lat: 35.4176625, lng: 136.7617914,
+    from: '4時間49分・390km', to: '2時間28分・178km', hours: '朝風呂 5:00〜10:00（9時から浴室の掃除が入る）',
+    arrive: '7:05ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '11:35ごろ', stay: '9時の掃除前まで約2時間',
+    parking: '専用P 15台（いっぱいなら近くのコインP）', power: '休憩スペースにコンセントあり', price: '朝風呂 1,000円',
+    points: ['大きなタワーサウナ・個室っぽいサウナ・スチームの3種類', '温度のちがう水風呂が3つ', '男性専用。朝5時から入れて、深夜運転のあとすぐ飛びこめる'],
+    site: 'https://new-gifu-sauna.com/' },
+  { id: 'ogaki', name: '大垣サウナ', area: '岐阜・大垣市（大垣ICの近く）', group: 'strong', lat: 35.363156, lng: 136.6334314,
+    from: '4時間46分・387km', to: '2時間7分・162km', hours: '日曜の朝風呂 6:00〜9:00（そのあと11時まで閉まる）',
+    arrive: '7:00ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '11:10ごろ', stay: '9時までの約2時間',
+    parking: '専用Pあり', power: '2階の休憩室にちょっとだけ（スマホの充電くらい）', price: '日曜の朝風呂 1,000円',
+    points: ['110℃こえのカラッとした昭和ストロングサウナ', '水風呂は大垣の天然の地下水をかけ流し', 'ICの近くで駐車場もあって、サクッと寄れる老舗'],
+    site: 'https://www.ogaki-sauna.com/' },
+  { id: 'ichinomiya', name: 'スーパーサウナ一宮', area: '愛知・一宮市（一宮ICすぐ）', group: 'many', lat: 35.2966954, lng: 136.7820672,
+    from: '4時間28分・370km', to: '2時間8分・173km', hours: '9:00〜25:00（毎日）',
+    arrive: '6:45ごろ', wait: '9時まで 約2時間15分 待ち', waitOk: false, namba: '13:10ごろ', stay: '9:00〜11:00',
+    parking: '専用Pあり（ICすぐ）', power: '休憩席に電源・USBがたっぷり', price: '',
+    points: ['2026年9月にできたばかりの東海最大級', 'サウナ5種類×水風呂4種類', '「しゃべらないエリア」と「おしゃべりOKエリア」が分かれてる', '開くまで車で仮眠してから入るならアリ'],
+    site: 'https://www.supersauna.jp/' },
+  { id: 'monkey', name: 'SAUNA MONKEY 名古屋', area: '愛知・名古屋駅から歩いて5分', group: 'quiet', lat: 35.1676567, lng: 136.8871862,
+    from: '4時間17分・352km', to: '2時間9分・170km', hours: '年末（12/25〜1/2）は 9:00〜翌2:00',
+    arrive: '6:35ごろ', wait: '9時まで 約2時間25分 待ち', waitOk: false, namba: '13:10ごろ', stay: '9:00〜11:00',
+    parking: '専用Pなし（近くのコインP）', power: 'コワーキングの机に電源・USBあり', price: '',
+    points: ['おしゃれな空間で「東海No.1の極上内気浴」がうり', 'ととのい椅子が25脚以上、会話禁止で静か', '空間にひたりたいなら名古屋ならここ'],
+    site: 'https://www.sauna-monkey.com/' },
+  { id: 'hakusan', name: '白山湯 六条店', area: '京都・京都駅の近く', group: 'strong', lat: 34.9941654, lng: 135.7567274,
+    from: '5時間39分・459km', to: '46分・53.8km', hours: '6:00〜24:00',
+    arrive: '7:55ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '10:40ごろ', stay: '7:55〜9:55',
+    parking: '専用P 15台', power: 'なし（銭湯なので）', price: '入浴＋サウナ 550円',
+    points: ['110℃くらいのアツアツサウナ', 'ライオンの口から地下水がドバドバ出る水風呂が名物', '京都の街中の銭湯なのに駐車場つき。大阪の手前で寄りやすい'],
+    site: '' },
+  { id: 'wagamachi', name: 'わがまちサウナ 大阪野田', area: '大阪・福島区（野田阪神駅すぐ）', group: 'quiet', lat: 34.6935253, lng: 135.4742634,
+    from: '6時間13分・506km', to: '12分・4.2km', hours: '土日祝 7:15〜23:00（最終受付22時）',
+    arrive: '8:30ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '10:45ごろ', stay: '8:30〜10:30',
+    parking: '専用Pなし（近くのコインP）', power: 'なし（貸切部屋だけOK）', price: '2時間 1,800円（キャッシュレスのみ）',
+    points: ['完全に黙ってすごすルールで、すごく静か', 'オートロウリュつきの大きいサウナ', '水深110cmの深い水風呂', '大阪まで一気に走って、そのまま入れる'],
+    site: 'https://wagamachi-sauna.com/' },
+  { id: 'irifune', name: '入船温泉', area: '大阪・西成区（なんばから車で6分）', group: 'sento', lat: 34.6487536, lng: 135.5023047,
+    from: '6時間18分・505km', to: '6分・2.2km', hours: '6:00〜24:00',
+    arrive: '8:35ごろ', wait: '待ちなし（開いてる）', waitOk: true, namba: '10:40ごろ', stay: '8:35〜10:35',
+    parking: '専用Pなし（近くのコインP）', power: 'なし（銭湯なので）', price: '入浴＋サウナ 1,000円',
+    points: ['銭湯をリノベした本気のサウナ', 'テレビなしで音楽だけの94℃サウナ、15分ごとにオートロウリュ', '水深110〜140cmの超軟水の水風呂', '8:40ごろ着なら、朝8:55のアウフグース（熱波）にちょうど間に合うかも'],
+    site: '' },
+  { id: 'desse', name: '大阪サウナDESSE', area: '大阪・心斎橋（なんばのすぐ北）', group: 'many', lat: 34.6762886, lng: 135.5015919,
+    from: '6時間14分・501km', to: '5分・1.3km', hours: '11:00〜翌朝9:00（最終受付は朝8時）',
+    arrive: '8:30ごろ', wait: '受付8時までなので 11時まで 約2時間30分 待ち', waitOk: false, namba: '13:05ごろ', stay: '11:00〜13:00',
+    parking: '専用Pなし（心斎橋のコインP）', power: 'ラウンジに電源・Wi-Fiあり', price: '2時間 2,900円〜',
+    points: ['「森」「川」「茶室」など8種類のサウナ×水風呂4種類', 'サウナから水風呂へそのまま行ける動線でエンタメ感がすごい', 'なんばのすぐ隣。大阪に着いてからの拠点にもなる'],
+    site: 'https://desse.osaka/' },
+];
+const FACES = [
+  { v: 1, e: '🤔', t: 'びみょう' },
+  { v: 2, e: '🙂', t: 'ふつう' },
+  { v: 3, e: '😊', t: 'いいね' },
+  { v: 4, e: '😍', t: 'かなりいい' },
+  { v: 5, e: '🤩', t: 'めっちゃいい' },
+];
+const FILTERS = [
+  { id: 'all', t: 'ぜんぶ' },
+  { id: 'nowait', t: '⏱ 待ちなし' },
+  { id: 'parking', t: '🅿️ 専用P' },
+  { id: 'quiet', t: '🤫 静か' },
+  { id: 'many', t: '🎢 いろいろ' },
+  { id: 'strong', t: '🔥 アツアツ' },
+  { id: 'sento', t: '♨️ 銭湯' },
+];
+
+// ===== 小道具 =====
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1900); }
+function rid(n = 16) { const a = new Uint32Array(n), s = '0123456789abcdefghijklmnopqrstuvwxyz'; crypto.getRandomValues(a); return Array.from(a, x => s[x % 36]).join(''); }
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : '';
+const gmapSearch = name => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+const gdir = name => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(name)}&travelmode=driving`;
+const toMs = t => t ? (t.toMillis ? t.toMillis() : (t.seconds ? t.seconds * 1000 : +t)) : Date.now();
+const hhmm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const mdw = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`; };
+const COLORS = ['#ff7a45', '#6c5ce7', '#00a884', '#0984e3', '#e84393', '#fdcb6e', '#a0522d', '#2d3436'];
+const colorOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+
+// 合言葉は URL の #k=… （20文字以上）。#trial ならお試しモード
+const params = new URLSearchParams(location.hash.slice(1));
+const KEY = (k => k && /^[0-9A-Za-z_-]{20,100}$/.test(k) ? k : null)(params.get('k'));
+const TRIAL = location.hash.includes('trial') || !firebaseConfig;
+
+let uid = lsGet('izumo-uid'); if (!uid) { uid = rid(16); lsSet('izumo-uid', uid); }
+let myName = lsGet('izumo-name') || '';
+let day = Math.min(4, Math.max(1, +(params.get('d') || lsGet('izumo-day') || 1)));
+let filter = 'all', selected = null, chatRef = null, reveal = lsGet('izumo-reveal') === '1';
+const state = { votes: [], chat: [], spots: [], schedule: [], meta: {} };
+let store = null, map = null, markers = {}, editingSched = null;
+
+// ===== 保存先：Firestore / お試しモード =====
+async function firestoreStore(key) {
+  const app = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+  const db = fs.getFirestore(app.initializeApp(firebaseConfig));
+  const col = n => fs.collection(db, 'plans', key, n);
+  const listen = (n, cb) => fs.onSnapshot(col(n), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => { console.warn(n, e); showErr(e); });
+  return {
+    listen,
+    meta: cb => fs.onSnapshot(fs.doc(db, 'plans', key), s => cb(s.exists() ? s.data() : {}), e => console.warn('meta', e)),
+    setMeta: d => fs.setDoc(fs.doc(db, 'plans', key), { ...d, updatedAt: fs.serverTimestamp() }, { merge: true }),
+    set: (n, id, d, stamp) => fs.setDoc(fs.doc(db, 'plans', key, n, id), { ...d, [stamp]: fs.serverTimestamp() }),
+    add: (n, d, stamp) => fs.addDoc(col(n), { ...d, [stamp]: fs.serverTimestamp() }),
+    del: (n, id) => fs.deleteDoc(fs.doc(db, 'plans', key, n, id)),
+  };
+}
+function trialStore() {
+  const K = 'izumo-trial';
+  const load = () => { try { return JSON.parse(lsGet(K)) || {}; } catch { return {}; } };
+  const data = Object.assign({ meta: {}, votes: {}, chat: {}, spots: {}, schedule: {} }, load());
+  const subs = {};
+  const emit = n => (subs[n] || []).forEach(cb => cb(n === 'meta' ? data.meta : Object.entries(data[n]).map(([id, v]) => ({ id, ...v }))));
+  const save = n => { lsSet(K, JSON.stringify(data)); emit(n); };
+  return {
+    listen: (n, cb) => { (subs[n] ||= []).push(cb); setTimeout(() => emit(n)); },
+    meta: cb => { (subs.meta ||= []).push(cb); setTimeout(() => emit('meta')); },
+    setMeta: async d => { Object.assign(data.meta, d); save('meta'); },
+    set: async (n, id, d, stamp) => { data[n][id] = { ...d, [stamp]: Date.now() }; save(n); },
+    add: async (n, d, stamp) => { data[n][rid(12)] = { ...d, [stamp]: Date.now() }; save(n); },
+    del: async (n, id) => { delete data[n][id]; save(n); },
+  };
+}
+let errShown = false;
+function showErr(e) {
+  if (errShown) return; errShown = true;
+  $('banner').innerHTML = `<div class="banner">⚠️ データを読めませんでした（${esc(e?.code || e?.message || e)}）。少ししてからページを開き直してね。</div>`;
+}
+
+// ===== 画面 =====
+function renderTabs() {
+  $('tabs').innerHTML = DAYS.map(d => `<button class="tab ${d.n === day ? 'on' : ''}" data-day="${d.n}"><b>${d.n}日目</b><small>${d.date}（${d.w}）</small></button>`).join('');
+}
+function countdown() {
+  const ms = new Date(TRIP_START + 'T02:00:00+09:00') - Date.now();
+  const dd = Math.ceil(ms / 864e5);
+  $('countdown').textContent = ms > 0 ? `🚗 出発まで あと ${dd} 日` : (ms > -4 * 864e5 ? '🚗 旅のまっさいちゅう！' : '🎉 おつかれさまでした');
+}
+function ownerOf(n) { return (state.meta.owners || {})[String(n)] || ''; }
+
+function renderMain() {
+  const d = DAYS[day - 1];
+  const owner = ownerOf(day);
+  let html = `<section>
+    <div class="dayhead">
+      <div><div class="route">${day}日目 ${d.date}（${d.w}）</div><div class="lead" style="margin:2px 0 0">${esc(d.route)}</div></div>
+      <div class="owner">担当：<button data-act="owner">${owner ? esc(owner) : 'まだ決まってない'} ✏️</button></div>
+    </div>
+  </section>`;
+  if (day === 1) {
+    html += `<section>
+      <h2>♨️ ${esc(d.title)}</h2>
+      <p class="lead">深夜2時に東京を出て、なんばに向かう途中で朝サウナ！ 候補は ${SPOTS.length + spotsOf(1).length} か所。地図のピンをタップすると中身が見られます。気になるところに顔マークをつけてね。</p>
+      <div id="map"></div>
+      <p class="mapnote">🏠 東京 → 🏁 なんば の途中にある候補。数字はカードの番号です。</p>
+      <div class="rank" id="rank" style="margin-top:14px"></div>
+      <div class="chips" id="chips">${FILTERS.map(f => `<button class="chip ${f.id === filter ? 'on' : ''}" data-filter="${f.id}">${f.t}</button>`).join('')}</div>
+      <div class="cards" id="cards"></div>
+      <div class="btnrow"><button class="btn sub" data-act="addSpot">＋ ほかの候補を足す</button></div>
+      <div id="spotForm"></div>
+    </section>`;
+  } else {
+    html += `<section>
+      <h2>🗺 ${esc(d.title)}</h2>
+      <p class="lead">担当の人が「何時に・どこで・何をする」をざっくり入れていく場所です。決まってなくてもOK、思いついたら入れてね。ここに入った予定をもとに、しおりを作ります。</p>
+      ${spotsOf(day).length ? `<div class="cards" id="cards"></div>` : ''}
+      <div class="btnrow"><button class="btn sub" data-act="addSpot">＋ 行きたい場所を足す</button></div>
+      <div id="spotForm"></div>
+    </section>`;
+  }
+  html += `<section>
+      <h2>🕒 この日の予定（仮）</h2>
+      <p class="lead">${day === 1 ? 'サウナが決まったら、ここに流れを入れていこう。' : '時間がわからない行は空欄でOK。'}</p>
+      <div class="sched" id="sched"></div>
+      <div class="btnrow">
+        <button class="btn" data-act="addSched">＋ 予定を足す</button>
+        <button class="btn sub" data-act="copySched">📋 しおり用にコピー</button>
+      </div>
+      <div id="schedForm"></div>
+    </section>
+    <section>
+      <h2>💬 ${day}日目のおしゃべり</h2>
+      <p class="lead">意見・アイデア・ただの感想、なんでもどうぞ。</p>
+      <div class="chat">
+        <div class="bar">出雲ドライブ ${day}日目 <small id="chatCount"></small></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="reftag" id="reftag"></div>
+        <div class="composer"><textarea id="chatIn" maxlength="500" placeholder="メッセージを入力"></textarea><button data-act="send">送信</button></div>
+      </div>
+    </section>`;
+  $('main').innerHTML = html;
+  if (day === 1) initMap();
+  renderCards(); renderRank(); renderSched(); renderChat();
+}
+
+function spotsOf(n) {
+  return state.spots.filter(s => s.day === n).sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt)).map(s => ({
+    id: 'u_' + s.id, docId: s.id, name: s.name, area: s.by + 'さんのアイデア', group: 'idea', lat: s.lat, lng: s.lng,
+    memo: s.memo, url: safeUrl(s.url), by: s.by, user: true,
+  }));
+}
+function allSpots() { return day === 1 ? [...SPOTS, ...spotsOf(1)] : spotsOf(day); }
+function ratingsFor(id) { return state.votes.map(v => ({ name: v.name, uid: v.id, r: (v.ratings || {})[id] })).filter(x => x.r >= 1 && x.r <= 5); }
+function myRating(id) { const v = state.votes.find(v => v.id === uid); return v ? (v.ratings || {})[id] || 0 : 0; }
+
+function passFilter(s) {
+  if (filter === 'all') return true;
+  if (filter === 'nowait') return !!s.waitOk;
+  if (filter === 'parking') return /^専用P/.test(s.parking || '') && !/なし/.test(s.parking);
+  return s.group === filter;
+}
+
+function cardHtml(s, i) {
+  const g = GROUPS[s.group];
+  const mine = myRating(s.id);
+  const rs = ratingsFor(s.id);
+  const others = rs.length ? rs.map(x => `<b>${esc(x.name)}</b> ${FACES[x.r - 1].e}`).join('　') : 'まだだれも つけてない';
+  const facts = s.user ? `
+      ${s.memo ? `<div class="fact wide"><span class="k">ひとこと</span>${esc(s.memo)}</div>` : ''}` : `
+      <div class="fact"><span class="k">🚗 東京 → ここ</span><span class="v">${esc(s.from)}</span></div>
+      <div class="fact"><span class="k">🏁 ここ → なんば</span><span class="v">${esc(s.to)}</span></div>
+      <div class="fact wide"><span class="k">🕐 日曜の営業時間</span><span class="v">${esc(s.hours)}</span></div>
+      <div class="fact"><span class="k">着くのは（2時発）</span><span class="v">${esc(s.arrive)}</span><br><span class="${s.waitOk ? 'ok' : 'warn'}">${esc(s.wait)}</span></div>
+      <div class="fact"><span class="k">なんば着（2時間入って）</span><span class="v">${esc(s.namba)}</span></div>
+      <div class="fact"><span class="k">🅿️ 駐車場</span>${esc(s.parking)}</div>
+      <div class="fact"><span class="k">🔌 電源</span>${esc(s.power)}</div>
+      ${s.price ? `<div class="fact wide"><span class="k">💴 料金のめやす</span>${esc(s.price)}</div>` : ''}`;
+  return `<article class="card" id="card-${esc(s.id)}">
+    <div class="top">
+      <div class="num" style="background:${g.color}">${i + 1}</div>
+      <div style="flex:1;min-width:0">
+        <h3>${esc(s.name)}</h3>
+        <div class="area">${esc(s.area)}</div>
+        <span class="tag" style="background:${g.color}1a;color:${g.color}">${g.name}</span>
+      </div>
+    </div>
+    <div class="facts">${facts}</div>
+    ${s.points ? `<div class="points"><ul>${s.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+    <div class="links">
+      <a href="${s.url || gmapSearch(s.name)}" target="_blank" rel="noopener noreferrer">📍 Googleマップ</a>
+      ${s.user ? '' : `<a href="${gdir(s.name)}" target="_blank" rel="noopener noreferrer">🚗 ルート</a>`}
+      ${s.site ? `<a href="${s.site}" target="_blank" rel="noopener noreferrer">🌐 公式サイト</a>` : ''}
+      <button data-act="talk" data-id="${esc(s.id)}" data-name="${esc(s.name)}">💬 ここについて話す</button>
+      ${s.user ? `<button class="del" data-act="delSpot" data-id="${esc(s.docId)}">消す</button>` : ''}
+    </div>
+    ${day === 1 ? `<div class="rate">
+      <div class="q">あなたの気分は？</div>
+      <div class="faces">${FACES.map(f => `<button class="face ${mine === f.v ? 'on' : ''}" data-act="rate" data-id="${esc(s.id)}" data-v="${f.v}"><span class="e">${f.e}</span><small>${f.t}</small></button>`).join('')}</div>
+      <div class="others">みんな：${others}</div>
+    </div>` : ''}
+  </article>`;
+}
+function renderCards() {
+  const el = $('cards'); if (!el) return;
+  const list = allSpots();
+  const shown = list.map((s, i) => [s, i]).filter(([s]) => passFilter(s));
+  el.innerHTML = shown.length ? shown.map(([s, i]) => cardHtml(s, i)).join('') : '<div class="empty">この条件の候補はないみたい</div>';
+  if (map) drawPins();
+}
+
+function renderRank() {
+  const el = $('rank'); if (!el) return;
+  const voters = state.votes.filter(v => Object.keys(v.ratings || {}).length);
+  const meVoted = voters.some(v => v.id === uid);
+  const rows = allSpots().map(s => {
+    const rs = ratingsFor(s.id);
+    const sum = rs.reduce((a, x) => a + x.r, 0);
+    return { s, n: rs.length, avg: rs.length ? sum / rs.length : 0, sum };
+  }).filter(r => r.n).sort((a, b) => b.avg - a.avg || b.n - a.n || b.sum - a.sum);
+  let body;
+  if (!rows.length) body = '<p class="lead">まだだれも顔マークをつけてないよ。最初の1票をどうぞ！</p>';
+  else if (!meVoted && !reveal) body = `<p class="lead">みんなの評価が集まってきてます（${voters.length}人）。先に自分の気分をつけてから見ると、まわりに引っぱられなくて楽しいよ。</p><button class="reveal" data-act="reveal">👀 それでも今のランキングを見る</button>`;
+  else {
+    const max = 5;
+    body = `<ol>${rows.slice(0, 8).map((r, i) => `<li class="${i === 0 ? 'first' : ''}">
+      <div class="pos">${i === 0 ? '👑' : i + 1}</div>
+      <div class="nm">${esc(r.s.name)}<div class="bar"><i style="width:${(r.avg / max) * 100}%"></i></div></div>
+      <div class="sc">${FACES[Math.round(r.avg) - 1]?.e || ''} ${r.avg.toFixed(1)}<br><small>${r.n}人</small></div>
+    </li>`).join('')}</ol>`;
+  }
+  el.innerHTML = `<h2>🏆 みんなのランキング</h2>
+    <p class="lead">顔マークを 🤔1〜🤩5 点として平均した順位です（同点なら つけた人が多い方が上）。</p>
+    ${body}
+    <div class="voters">${voters.length ? '評価した人：' + voters.map(v => esc(v.name)).join('、') : ''}</div>`;
+}
+
+function renderSched() {
+  const el = $('sched'); if (!el) return;
+  const rows = state.schedule.filter(r => r.day === day).sort((a, b) => (a.time ? +a.time.replace(':', '') : 9999) - (b.time ? +b.time.replace(':', '') : 9999) || toMs(a.updatedAt) - toMs(b.updatedAt));
+  el.innerHTML = rows.length ? rows.map(r => `<div class="srow">
+      <div class="t">${esc(r.time || '—')}</div>
+      <div><div class="p">${r.url ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.place || '（場所未定）')}</a>` : esc(r.place || '（場所未定）')}</div>
+        ${r.what ? `<div class="w">${esc(r.what)}</div>` : ''}<div class="by">${esc(r.by)}さん</div></div>
+      <div class="ops"><button data-act="editSched" data-id="${esc(r.id)}">直す</button><button data-act="delSched" data-id="${esc(r.id)}">消す</button></div>
+    </div>`).join('') : '<div class="empty">まだ予定は入ってないよ</div>';
+}
+
+function renderChat() {
+  const el = $('msgs'); if (!el) return;
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+  const msgs = state.chat.filter(m => m.day === day).sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt));
+  $('chatCount').textContent = msgs.length ? `${msgs.length}件` : '';
+  let last = '';
+  const names = Object.fromEntries(allSpots().map(s => [s.id, s.name]));
+  el.innerHTML = msgs.length ? msgs.map(m => {
+    const ms = toMs(m.createdAt), dl = mdw(ms);
+    const sep = dl !== last ? `<div class="daysep">${dl}</div>` : ''; last = dl;
+    const mine = m.uid === uid;
+    return sep + `<div class="msg ${mine ? 'mine' : ''}">
+      <div class="av" style="background:${colorOf(m.by)}">${esc([...m.by][0] || '?')}</div>
+      <div class="col"><div class="nm">${esc(m.by)}</div><div class="bb">${m.spot && names[m.spot] ? `<span class="ref">📍${esc(names[m.spot])}</span>` : ''}${esc(m.text)}</div></div>
+      <div><div class="tm">${hhmm(ms)}</div>${mine ? `<button class="x" data-act="delChat" data-id="${esc(m.id)}">消す</button>` : ''}</div>
+    </div>`;
+  }).join('') : '<div class="daysep">まだメッセージはないよ。最初のひとことをどうぞ</div>';
+  if (atBottom || !el._init) { el.scrollTop = el.scrollHeight; el._init = true; }
+  renderRefTag();
+}
+function renderRefTag() {
+  const t = $('reftag'); if (!t) return;
+  const s = chatRef && allSpots().find(x => x.id === chatRef);
+  t.style.display = s ? 'block' : 'none';
+  t.innerHTML = s ? `📍${esc(s.name)} について <button data-act="unref">×</button>` : '';
+}
+
+// ===== 地図 =====
+function initMap() {
+  markers = {};
+  if (!window.L) { $('map').innerHTML = '<div class="empty" style="padding-top:140px">地図を読みこめませんでした（カードの「Googleマップ」から見られます）</div>'; map = null; return; }
+  map = L.map('map', { scrollWheelZoom: false }).setView([35.1, 137.5], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  const end = p => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="endpin">${p.label}</div>`, iconSize: null, iconAnchor: [10, 10] }), zIndexOffset: -100 }).addTo(map);
+  end(START); end(GOAL);
+  L.polyline([[START.lat, START.lng], [GOAL.lat, GOAL.lng]], { color: '#ff7a45', weight: 2, dashArray: '6 8', opacity: .6 }).addTo(map);
+  drawPins();
+  map.fitBounds(L.latLngBounds([[START.lat, START.lng], [GOAL.lat, GOAL.lng], ...SPOTS.map(s => [s.lat, s.lng])]), { padding: [24, 24] });
+}
+function drawPins() {
+  if (!map) return;
+  Object.values(markers).forEach(m => map.removeLayer(m)); markers = {};
+  allSpots().forEach((s, i) => {
+    if (typeof s.lat !== 'number' || typeof s.lng !== 'number' || !passFilter(s)) return;
+    const g = GROUPS[s.group];
+    const icon = L.divIcon({ className: '', html: `<div class="pin ${selected === s.id ? 'sel' : ''}" style="background:${g.color}"><span>${i + 1}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+    const m = L.marker([s.lat, s.lng], { icon }).addTo(map);
+    const rs = ratingsFor(s.id);
+    const avg = rs.length ? (rs.reduce((a, x) => a + x.r, 0) / rs.length) : 0;
+    m.bindPopup(`<div class="pop"><b>${i + 1}. ${esc(s.name)}</b><br>
+      ${s.user ? esc(s.memo || '') : `🚗 東京から ${esc(s.from)}<br>🏁 なんばまで ${esc(s.to)}<br>🕐 ${esc(s.hours)}<br>⏱ ${esc(s.wait)}<br>✨ ${esc(s.points[0])}`}
+      ${rs.length ? `<br>みんな ${FACES[Math.round(avg) - 1].e} ${avg.toFixed(1)}（${rs.length}人）` : ''}
+      <br><button class="go" data-act="goCard" data-id="${esc(s.id)}">カードを見る ↓</button></div>`);
+    m.on('popupopen', ev => { selected = s.id; const b = ev.popup.getElement()?.querySelector('.go'); if (b) b.onclick = () => { map.closePopup(); goCard(s.id); }; });
+    markers[s.id] = m;
+  });
+}
+function goCard(id) {
+  const c = $('card-' + id);
+  if (!c) { filter = 'all'; renderMain(); return setTimeout(() => goCard(id), 50); }
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600);
+}
+
+// ===== 操作 =====
+function needName(then) {
+  if (myName) return then && then();
+  $('nameModal').classList.add('on');
+  $('nameInput').value = '';
+  setTimeout(() => $('nameInput').focus(), 50);
+  needName._then = then;
+}
+$('nameOk').onclick = () => {
+  const v = $('nameInput').value.trim().slice(0, 20);
+  if (!v) return toast('呼び名を入れてね');
+  const old = myName; myName = v; lsSet('izumo-name', v);
+  $('nameModal').classList.remove('on');
+  renderMe();
+  const mine = state.votes.find(x => x.id === uid);
+  if (old && mine && old !== v) store.set('votes', uid, { name: v, ratings: mine.ratings || {} }, 'updatedAt').catch(saveErr);
+  const t = needName._then; needName._then = null; t && t();
+};
+$('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('nameOk').click(); });
+function renderMe() { const b = $('meBtn'); b.hidden = !myName; b.textContent = `👤 ${myName}`; }
+$('meBtn').onclick = () => { $('nameModal').classList.add('on'); $('nameInput').value = myName; };
+const saveErr = e => { console.warn(e); toast('保存できませんでした：' + (e?.code || e?.message || e)); };
+
+async function rate(id, v) {
+  const mine = state.votes.find(x => x.id === uid);
+  const ratings = { ...(mine?.ratings || {}) };
+  if (ratings[id] === v) delete ratings[id]; else ratings[id] = v;
+  // 画面はすぐ変える
+  if (mine) mine.ratings = ratings; else state.votes.push({ id: uid, name: myName, ratings });
+  renderCards(); renderRank();
+  try { await store.set('votes', uid, { name: myName, ratings }, 'updatedAt'); } catch (e) { saveErr(e); }
+  if (ratings[id]) toast(`${FACES[v - 1].e} ${FACES[v - 1].t}！`);
+}
+
+function spotForm() {
+  const el = $('spotForm');
+  if (el.innerHTML) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="form">
+    <input id="sfName" maxlength="40" placeholder="場所の名前（例：〇〇サウナ）">
+    <input id="sfUrl" maxlength="500" placeholder="GoogleマップのURL（あれば。地図にピンが立つかも）">
+    <textarea id="sfMemo" maxlength="300" placeholder="ひとこと（ここがいい！とか）"></textarea>
+    <div class="row"><button class="btn" data-act="saveSpot" style="flex:1">足す</button><button class="btn sub" data-act="addSpot">やめる</button></div>
+  </div>`;
+  $('sfName').focus();
+}
+async function saveSpot() {
+  const name = $('sfName').value.trim(), url = $('sfUrl').value.trim(), memo = $('sfMemo').value.trim();
+  if (!name) return toast('名前を入れてね');
+  const d = { day, name: name.slice(0, 40), by: myName };
+  if (memo) d.memo = memo.slice(0, 300);
+  if (url) {
+    if (!safeUrl(url)) return toast('URLは https:// からはじまるものを入れてね');
+    d.url = url.slice(0, 500);
+    const m = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || url.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (m) { d.lat = +m[1]; d.lng = +m[2]; }
+  }
+  try { await store.add('spots', d, 'createdAt'); $('spotForm').innerHTML = ''; toast('候補を足しました！'); } catch (e) { saveErr(e); }
+}
+
+function schedForm(r) {
+  editingSched = r ? r.id : null;
+  $('schedForm').innerHTML = `<div class="form">
+    <div class="row"><input id="scTime" type="time" value="${esc(r?.time || '')}" style="flex:0 0 130px"><input id="scPlace" maxlength="60" placeholder="どこで" value="${esc(r?.place || '')}"></div>
+    <textarea id="scWhat" maxlength="200" placeholder="何をする（例：朝ごはん、ここで運転交代 など）">${esc(r?.what || '')}</textarea>
+    <input id="scUrl" maxlength="500" placeholder="GoogleマップのURL（あれば）" value="${esc(r?.url || '')}">
+    <div class="row"><button class="btn" data-act="saveSched" style="flex:1">${r ? '直す' : '入れる'}</button><button class="btn sub" data-act="closeSched">やめる</button></div>
+  </div>`;
+  $('scPlace').focus();
+}
+async function saveSched() {
+  const time = $('scTime').value.trim(), place = $('scPlace').value.trim(), what = $('scWhat').value.trim(), url = $('scUrl').value.trim();
+  if (!place && !what) return toast('「どこで」か「何をする」を入れてね');
+  if (time && !/^\d{1,2}:\d{2}$/.test(time)) return toast('時間は 7:30 のように入れてね');
+  if (url && !safeUrl(url)) return toast('URLは https:// からはじまるものを入れてね');
+  const d = { day, time, place: place.slice(0, 60), what: what.slice(0, 200), by: myName };
+  if (url) d.url = url.slice(0, 500);
+  try {
+    await store.set('schedule', editingSched || rid(16), d, 'updatedAt');
+    $('schedForm').innerHTML = ''; editingSched = null; toast('予定に入れました');
+  } catch (e) { saveErr(e); }
+}
+async function copySched() {
+  const rows = state.schedule.filter(r => r.day === day).sort((a, b) => (a.time ? +a.time.replace(':', '') : 9999) - (b.time ? +b.time.replace(':', '') : 9999));
+  const d = DAYS[day - 1];
+  const text = `【${day}日目 ${d.date}（${d.w}）】\n` + (rows.length ? rows.map(r => `${r.time || '--:--'}　${r.place}${r.what ? '　' + r.what : ''}${r.url ? '　' + r.url : ''}`).join('\n') : '（まだ予定なし）');
+  try { await navigator.clipboard.writeText(text); toast('コピーしました'); } catch { prompt('コピーしてね', text); }
+}
+async function send() {
+  const ta = $('chatIn'); const text = ta.value.trim();
+  if (!text) return;
+  const d = { text: text.slice(0, 500), by: myName, uid, day };
+  if (chatRef) d.spot = chatRef;
+  ta.value = ''; ta.style.height = '';
+  const ref = chatRef; chatRef = null; renderRefTag();
+  try { await store.add('chat', d, 'createdAt'); const el = $('msgs'); el.scrollTop = el.scrollHeight; }
+  catch (e) { ta.value = text; chatRef = ref; renderRefTag(); saveErr(e); }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-day],[data-filter]');
+  if (!t) return;
+  if (t.dataset.day) { day = +t.dataset.day; lsSet('izumo-day', day); chatRef = null; renderTabs(); renderMain(); scrollTo({ top: 0 }); return; }
+  if (t.dataset.filter) { filter = t.dataset.filter; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.filter === filter)); renderCards(); return; }
+  const id = t.dataset.id;
+  switch (t.dataset.act) {
+    case 'rate': return needName(() => rate(id, +t.dataset.v));
+    case 'goCard': map && map.closePopup(); return goCard(id);
+    case 'talk': chatRef = id; renderRefTag(); $('chatIn').focus(); $('chatIn').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    case 'unref': chatRef = null; return renderRefTag();
+    case 'send': return needName(send);
+    case 'delChat': if (confirm('このメッセージを消しますか？')) store.del('chat', id).catch(saveErr); return;
+    case 'addSpot': return needName(spotForm);
+    case 'saveSpot': return saveSpot();
+    case 'delSpot': if (confirm('この候補を消しますか？')) store.del('spots', id).catch(saveErr); return;
+    case 'addSched': return needName(() => schedForm(null));
+    case 'editSched': return needName(() => schedForm(state.schedule.find(r => r.id === id)));
+    case 'closeSched': $('schedForm').innerHTML = ''; editingSched = null; return;
+    case 'saveSched': return saveSched();
+    case 'delSched': if (confirm('この予定を消しますか？')) store.del('schedule', id).catch(saveErr); return;
+    case 'copySched': return copySched();
+    case 'reveal': reveal = true; lsSet('izumo-reveal', '1'); return renderRank();
+    case 'owner': {
+      const v = prompt(`${day}日目の担当の呼び名`, ownerOf(day));
+      if (v === null) return;
+      const owners = { ...(state.meta.owners || {}), [String(day)]: v.trim().slice(0, 20) };
+      return store.setMeta({ owners }).catch(saveErr);
+    }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'chatIn' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); needName(send); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'chatIn') { e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }
+});
+
+// ===== はじめる =====
+async function loadLeaflet() {
+  if (window.L) return;
+  await new Promise(res => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    s.onload = res; s.onerror = res; document.head.appendChild(s);
+    setTimeout(res, 8000);
+  });
+}
+async function start() {
+  countdown(); renderTabs(); renderMe();
+  if (!KEY && !TRIAL) {
+    $('tabs').hidden = true;
+    $('main').innerHTML = '<div class="nokey">🔑 このページは、送ってもらったURLから開いてね。<br><small>（URLの最後の #k=… が合言葉になっています）</small></div>';
+    return;
+  }
+  if (TRIAL) $('banner').innerHTML = '<div class="banner">🧪 お試しモード：入れた内容はこのブラウザの中だけに保存されます。</div>';
+  await loadLeaflet();
+  try { store = TRIAL ? trialStore() : await firestoreStore(KEY); }
+  catch (e) { showErr(e); store = trialStore(); }
+  renderMain();
+  const re = { votes: () => { renderCards(); renderRank(); }, chat: renderChat, spots: () => { renderCards(); renderRank(); }, schedule: renderSched };
+  for (const n of Object.keys(re)) store.listen(n, docs => { state[n] = docs; re[n](); });
+  store.meta(m => { state.meta = m || {}; const o = document.querySelector('[data-act="owner"]'); if (o) o.textContent = (ownerOf(day) || 'まだ決まってない') + ' ✏️'; });
+  if (!myName) setTimeout(() => needName(), 400);
+}
+start();
+</script>
+</body>
+</html>
