@@ -184,7 +184,7 @@ footer { color: var(--sub); font-size: 11.5px; text-align: center; padding: 24px
 </div>
 
 <footer>
-  地図 © OpenStreetMap contributors © CARTO ／ 移動時間と距離は Googleマップの車ルート（2026年12月3日 深夜に調べた値・休憩なし）<br>
+  地図 © OpenFreeMap © OpenStreetMap contributors ／ 移動時間と距離は Googleマップの車ルート（2026年12月3日 深夜に調べた値・休憩なし）<br>
   年末の帰省ラッシュ初日なので、実際は30分〜1時間ほどずれるかも
 </footer>
 
@@ -563,7 +563,11 @@ function initMap() {
   markers = {};
   if (!window.L) { $('map').innerHTML = '<div class="empty" style="padding-top:140px">地図を読みこめませんでした（カードの「Googleマップ」から見られます）</div>'; map = null; return; }
   map = L.map('map', { scrollWheelZoom: false }).setView([35.1, 137.5], 7);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap © CARTO' }).addTo(map);
+  if (window.L && L.maplibreGL && window.maplibregl) {
+    L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty', attribution: '© OpenFreeMap © OpenStreetMap' }).addTo(map);
+  } else {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  }
   const end = (p, right) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="endpin" style="${right ? 'transform:translateX(-100%)' : ''}">${p.label}</div>`, iconSize: [0, 0], iconAnchor: [right ? -6 : 6, 10] }), zIndexOffset: -100 }).addTo(map);
   end(START, true); end(GOAL);
   L.polyline([[START.lat, START.lng], [GOAL.lat, GOAL.lng]], { color: '#ff7a45', weight: 2, dashArray: '6 8', opacity: .6 }).addTo(map);
@@ -739,14 +743,18 @@ document.addEventListener('input', e => {
 });
 
 // ===== はじめる =====
-async function loadLeaflet() {
-  if (window.L) return;
-  await new Promise(res => {
+function loadScript(src) {
+  return new Promise(res => {
     const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
-    s.onload = res; s.onerror = res; document.head.appendChild(s);
+    s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s);
     setTimeout(res, 8000);
   });
+}
+async function loadLeaflet() {
+  if (window.L) return;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
+  await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'), loadScript('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js')]);
+  if (window.L && window.maplibregl) await loadScript('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js');
 }
 async function start() {
   countdown(); renderTabs(); renderMe();
