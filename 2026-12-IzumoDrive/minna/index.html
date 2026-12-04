@@ -417,19 +417,16 @@ function renderMain() {
       <div class="rank" id="rank" style="margin-top:14px"></div>
       <div class="chips" id="chips">${FILTERS.map(f => `<button class="chip ${f.id === filter ? 'on' : ''}" data-filter="${f.id}">${f.t}</button>`).join('')}</div>
       <div class="cards" id="cards"></div>
-      <div class="btnrow"><button class="btn sub" data-act="addSpot">＋ ほかの候補を足す</button></div>
-      <div id="spotForm"></div>
      </details>
     </section>`;
-  } else {
-    html += `<section>
-      <h2>🗺 ${esc(d.title)}</h2>
+  }
+  html += `<section>
+      <h2>🗺 ${day}日目の予定</h2>
       <p class="lead">担当が<b>ざっくり</b>決めていこう！</p>
-      ${spotsOf(day).length ? `<div class="cards" id="cards"></div>` : ''}
+      <div class="cards" id="ucards"></div>
       <div class="btnrow"><button class="btn sub" data-act="addSpot">＋ 行きたい場所を足す</button></div>
       <div id="spotForm"></div>
     </section>`;
-  }
   html += `<section>
       <h2>🕒 予定（仮）</h2>
       <div class="sched" id="sched"></div>
@@ -509,7 +506,7 @@ function cardHtml(s, i) {
       <button data-act="talk" data-id="${esc(s.id)}" data-name="${esc(s.name)}">💬 話す</button>
       ${s.user ? `<button class="del" data-act="delSpot" data-id="${esc(s.docId)}">消す</button>` : ''}
     </div>
-    ${day === 1 ? `<div class="rate">
+    ${day === 1 && !s.user ? `<div class="rate">
       
       <div class="faces">${FACES.map(f => `<button class="face ${mine === f.v ? 'on' : ''}" data-act="rate" data-id="${esc(s.id)}" data-v="${f.v}"><span class="e">${f.e}</span><small>${f.t}</small></button>`).join('')}</div>
       ${others ? `<div class="others">${others}</div>` : ''}
@@ -517,15 +514,18 @@ function cardHtml(s, i) {
   </article>`;
 }
 function renderCards() {
-  const el = $('cards'); if (!el) return;
-  const list = allSpots();
-  const shown = list.map((s, i) => [s, i]).filter(([s]) => passFilter(s));
-  el.innerHTML = shown.length ? shown.map(([s, i]) => cardHtml(s, i)).join('') : '<div class="empty">ないみたい</div>';
-  if (map) drawPins();
+  const el = $('cards');
+  if (el) {
+    const shown = SPOTS.map((s, i) => [s, i]).filter(([s]) => passFilter(s));
+    el.innerHTML = shown.length ? shown.map(([s, i]) => cardHtml(s, i)).join('') : '<div class="empty">ないみたい</div>';
+    if (map) drawPins();
+  }
+  const u = $('ucards');
+  if (u) u.innerHTML = spotsOf(day).map((s, i) => cardHtml(s, i)).join('');
 }
 
 function rankRows() {
-  return allSpots().map(s => {
+  return SPOTS.map(s => {
     const rs = ratingsFor(s.id);
     const sum = rs.reduce((a, x) => a + x.r, 0);
     return { s, n: rs.length, avg: rs.length ? sum / rs.length : 0, sum };
@@ -636,7 +636,7 @@ function initMap() {
 function drawPins() {
   if (!map) return;
   Object.values(markers).forEach(m => map.removeLayer(m)); markers = {};
-  allSpots().forEach((s, i) => {
+  SPOTS.forEach((s, i) => {
     if (typeof s.lat !== 'number' || typeof s.lng !== 'number' || !passFilter(s)) return;
     const g = GROUPS[s.group];
     const icon = L.divIcon({ className: '', html: `<div class="pin ${selected === s.id ? 'sel' : ''}" style="background:${g.color}"><span>${i + 1}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
