@@ -72,6 +72,11 @@ h2 { font-size: 19px; margin: 0 0 4px; }
 .card h3 { margin: 0; font-size: 17px; line-height: 1.35; }
 .card .area { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
 .tag { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; margin: 6px 4px 0 0; background: var(--chip); color: #b5531f; }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold .ft { flex: 1; font-size: 17px; font-weight: 700; }
+.fold .ft b { color: var(--accent); }
+.fold .fo { font-size: 12.5px; color: var(--deep); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 .wait { padding: 4px 14px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pop .wait { padding: 4px 0; }
 .pill { display: inline-block; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 13.5px; }
@@ -325,7 +330,7 @@ const KEY = (k => k && /^[0-9A-Za-z_-]{20,100}$/.test(k) ? k : null)(params.get(
 const TRIAL = location.hash.includes('trial') || !firebaseConfig;
 // 幹事用URLは #k=…&h=… 。h のハッシュが一致したら「発表する」ボタンを出す（お試しモードは h があれば幹事）
 const HOST_HASH = 'b693b9a5251cc6e70587e6ff9cc9d33c2d1d3091da86659fab91febe913c94dd';
-let isHost = false, peek = false, lastRevealed = false;
+let isHost = false, peek = false, lastRevealed = false, saunaOpen = false;
 async function checkHost() {
   const h = params.get('h'); if (!h) return false;
   if (TRIAL) return true;
@@ -393,6 +398,7 @@ const waitPill = s => s.wait ? `<span class="pill warn">⏰ ${esc(s.wait)}</span
 function ownerOf(n) { return (state.meta.owners || {})[String(n)] || ''; }
 
 function renderMain() {
+  if (map) { try { map.remove(); } catch {} map = null; }
   const d = DAYS[day - 1];
   const owner = ownerOf(day);
   let html = `<section>
@@ -404,14 +410,16 @@ function renderMain() {
   </section>`;
   if (day === 1) {
     html += `<section>
-      <h2>♨️ ${esc(d.title)}</h2>
-      <p class="lead"><b>深夜2時 湯島発</b>、なんばまでの途中で<b>朝サウナ！</b></p>
+     <details class="fold" id="saunaBox"${saunaOpen ? ' open' : ''}>
+      <summary><span class="ft">♨️ 朝サウナ <b id="saunaWin"></b></span><span class="fo">${saunaOpen ? '閉じる ▲' : '候補を見る ▼'}</span></summary>
+      <p class="lead" style="margin-top:12px"><b>深夜2時 湯島発</b>、なんばまでの途中で<b>朝サウナ！</b></p>
       <div id="map"></div>
       <div class="rank" id="rank" style="margin-top:14px"></div>
       <div class="chips" id="chips">${FILTERS.map(f => `<button class="chip ${f.id === filter ? 'on' : ''}" data-filter="${f.id}">${f.t}</button>`).join('')}</div>
       <div class="cards" id="cards"></div>
       <div class="btnrow"><button class="btn sub" data-act="addSpot">＋ ほかの候補を足す</button></div>
       <div id="spotForm"></div>
+     </details>
     </section>`;
   } else {
     html += `<section>
@@ -441,7 +449,12 @@ function renderMain() {
       </div>
     </section>`;
   $('main').innerHTML = html;
-  if (day === 1) initMap();
+  if (day === 1 && saunaOpen) initMap();
+  if (day === 1) $('saunaBox').addEventListener('toggle', e => {
+    saunaOpen = e.target.open;
+    e.target.querySelector('.fo').textContent = saunaOpen ? '閉じる ▲' : '候補を見る ▼';
+    if (saunaOpen && !map) initMap(); else if (saunaOpen && map) map.invalidateSize();
+  });
   renderCards(); renderRank(); renderSched(); renderChat();
 }
 
@@ -519,6 +532,7 @@ function rankRows() {
   }).filter(r => r.n).sort((a, b) => b.avg - a.avg || b.n - a.n || b.sum - a.sum);
 }
 function renderRank() {
+  const w = $('saunaWin'); if (w) { const t = revealed() && rankRows()[0]; w.textContent = t ? `→ ${t.s.name} に決定！` : ''; }
   const el = $('rank'); if (!el) return;
   const voters = state.votes.filter(v => Object.keys(v.ratings || {}).length);
   const rows = rankRows();
